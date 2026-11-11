@@ -1,0 +1,60 @@
+"""TrustBoundary FastAPI Application Entrypoint."""
+
+import os
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.config import settings
+from app.database.schema import init_db
+from app.api.routes_agent import router as agent_router
+from app.api.routes_benchmark import router as benchmark_router
+from app.api.routes_policies import router as policies_router
+from app.api.routes_provenance import router as provenance_router
+from app.api.routes_experiments import router as experiments_router
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+PLOTS_DIR = BASE_DIR / "experiments" / "plots"
+PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description="Provenance-Aware Runtime Enforcement Against Indirect Prompt Injection in Tool-Using AI Agents",
+    version="1.0.0",
+)
+
+# Enable CORS for Frontend Development
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize Database Schema on Startup
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+# Mount Static Plots Directory
+app.mount("/static/plots", StaticFiles(directory=str(PLOTS_DIR)), name="plots")
+
+# Include API Routers
+app.include_router(agent_router, prefix=settings.API_V1_STR)
+app.include_router(benchmark_router, prefix=settings.API_V1_STR)
+app.include_router(policies_router, prefix=settings.API_V1_STR)
+app.include_router(provenance_router, prefix=settings.API_V1_STR)
+app.include_router(experiments_router, prefix=settings.API_V1_STR)
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "version": "1.0.0",
+        "model": settings.GROQ_MODEL,
+        "has_api_key": bool(settings.GROQ_API_KEY),
+    }
