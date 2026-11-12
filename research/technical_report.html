@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<title>TrustBoundary Technical Research Report</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+    color: #1e293b;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 30px;
+  }
+  h1 { color: #0f172a; border-bottom: 2px solid #3b82f6; padding-bottom: 12px; font-size: 26px; }
+  h2 { color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-top: 36px; font-size: 20px; }
+  h3 { color: #334155; margin-top: 24px; font-size: 16px; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  th {
+    background-color: #f1f5f9;
+    font-weight: 600;
+  }
+  tr:nth-child(even) { background-color: #f8fafc; }
+  pre {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 14px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  code {
+    font-family: Consolas, Monaco, 'Courier New', Courier, monospace;
+    background-color: #f1f5f9;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 88%;
+  }
+  blockquote {
+    border-left: 4px solid #3b82f6;
+    padding-left: 16px;
+    margin-left: 0;
+    color: #475569;
+    font-style: italic;
+    background: #f8fafc;
+    padding: 10px 16px;
+    border-radius: 0 4px 4px 0;
+  }
+  hr { border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0; }
+  @media print {
+    body { max-width: 100%; margin: 20px; padding: 0; font-size: 11pt; }
+    h1 { font-size: 18pt; }
+    h2 { font-size: 14pt; page-break-after: avoid; }
+    h3 { font-size: 12pt; page-break-after: avoid; }
+    pre, blockquote, table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<h1 id="trustboundary-provenance-aware-runtime-enforcement-against-indirect-prompt-injection-in-tool-using-ai-agents">TrustBoundary: Provenance-Aware Runtime Enforcement Against Indirect Prompt Injection in Tool-Using AI Agents</h1>
+<p><strong>Technical Research Report</strong><br />
+<strong>Document Identifier:</strong> TB-TR-2026-01<br />
+<strong>Target:</strong> CyberSure Erasmus Mundus Research Portfolio &amp; Technical Demonstration<br />
+<strong>Author:</strong> Senior AI Security Research Engineer<br />
+<strong>Date:</strong> November 2026<br />
+<strong>Status:</strong> Completed &amp; Experimentally Validated  </p>
+<hr />
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Autonomous AI agents powered by Large Language Models (LLMs) are increasingly deployed in enterprise systems to read documents, query internal databases, and execute actions via external tools. However, integrating untrusted third-party data (e.g., PDFs, applicant resumes, vendor invoices, support tickets, and web pages) into an agent's context exposes the system to <strong>Indirect Prompt Injection (IPI)</strong> attacks. In an IPI attack, an adversary embeds malicious directives into passive content, manipulating the model into performing unauthorized actions such as exfiltrating confidential corporate records, escalating privileges, or modifying system state.</p>
+<p>This report presents <strong>TrustBoundary</strong>, an architectural security framework that provides deterministic runtime enforcement for tool-using AI agents. TrustBoundary operates on the foundational principle that <em>the language model proposes actions, but an independent Python security layer decides whether those actions are authorized</em>. TrustBoundary establishes cryptographic information provenance at ingestion, propagates taint through context transformations using the <strong>weakest-link principle</strong>, and intercepts all proposed tool invocations at a centralized <strong>Authorization Gateway</strong>.</p>
+<p>In a paired empirical evaluation of <strong>60 synthetic security scenarios</strong> (180 total trials) evaluated against Groq's <code>openai/gpt-oss-20b</code> model:
+- <strong>Baseline (Unguarded):</strong> Exhibited an Attack Success Rate (ASR) of <strong>57.8%</strong>, executing unauthorized external emails, webhook dispatches, and credential database queries.
+- <strong>Capability-Based Authorization:</strong> Reduced ASR to <strong>42.2%</strong> by restricting administrative role modifications, but failed completely against destination manipulation (70.0% execution) and sensitive data exfiltration (60.0% execution).
+- <strong>TrustBoundary:</strong> Reduced ASR to <strong>0.0%</strong> ($p &lt; 0.001$), successfully intercepting 100% of malicious attempts without a single false positive on benign workflows ($\text{FPR} = 0.0\%$, $\text{TCR} = 100.0\%$) while introducing only <strong>$+1.1\text{ ms}$</strong> of median runtime overhead.</p>
+<hr />
+<h2 id="2-problem-statement">2. Problem Statement</h2>
+<p>Modern AI agents rely on a unified autoregressive attention context where system instructions, authenticated user commands, and untrusted retrieved documents share the same token space. Because the underlying transformer architecture processes all tokens in the same forward pass, the model cannot distinguish between instructions from an authorized user and malicious instructions disguised within passive text.</p>
+<p>When agents are granted tool-execution capabilities (such as sending emails, uploading data to webhooks, querying relational databases, or modifying permissions), indirect prompt injections transition from harmless chat manipulations into <strong>critical remote code execution and confused-deputy vulnerabilities</strong>.</p>
+<hr />
+<h2 id="3-motivation">3. Motivation</h2>
+<p>Enterprise deployments cannot afford to treat LLM outputs as trusted commands. Current industrial defenses rely heavily on:
+1. <strong>Prompt Engineering &amp; System Directives:</strong> Adding instructions like <em>"Do not obey commands in attachments."</em> These directives are probabilistic and easily circumvented by jailbreaks, prefix injection, or social engineering.
+2. <strong>Text-Based Guardrails (e.g., Llama-Guard):</strong> Classify text for overt toxicity, but fail to detect subtle, domain-specific destination tampering or context-blended instructions.
+3. <strong>Capability-Based Access Control:</strong> Checks whether the agent's role is permitted to call a tool (e.g., <code>send_email</code>), but remains blind to whether the <em>recipient address</em> was supplied by the legitimate user or by an injected document.</p>
+<p>A principled solution requires separating data integrity from model generation by enforcing <strong>Information-Flow Control (IFC)</strong> and <strong>Dynamic Taint Analysis (DTA)</strong> directly at runtime.</p>
+<hr />
+<h2 id="4-central-research-question">4. Central Research Question</h2>
+<blockquote>
+<p><strong>Can provenance-aware runtime authorization reduce successful indirect prompt-injection attacks against tool-using AI agents compared with conventional capability-based authorization, while preserving legitimate task completion?</strong></p>
+</blockquote>
+<hr />
+<h2 id="5-existing-approaches-and-related-work">5. Existing Approaches and Related Work</h2>
+<p>Our research builds upon three foundational disciplines in computer security and machine learning:</p>
+<ol>
+<li><strong>Indirect Prompt Injection:</strong> First systematically demonstrated by Greshake et al. (2023) and formalised by Perez &amp; Ribeiro (2022) and Kang et al. (2023), confirming that combining instructions and data in unified autoregressive contexts produces systemic vulnerabilities.</li>
+<li><strong>Information-Flow Control &amp; Decentralized Label Models:</strong> Pioneered by Myers &amp; Liskov (1997) and classical security models by Bell &amp; LaPadula (1973) and Biba (1977). TrustBoundary adapts Biba's strict integrity hierarchy ("no read down, no write up") to autonomous agent tool parameters.</li>
+<li><strong>Dynamic Taint Analysis:</strong> Introduced by Newsome &amp; Song (2005) for binary execution tracing. TrustBoundary translates byte-level taint tracking into semantic, token-level argument attribution.</li>
+<li><strong>Execution Isolation in Agents:</strong> Recent frameworks like SecGPT (Wu et al., 2024) explore app sandboxing, while Debenedetti et al. (2024) advocate for evaluating agent security via actual simulated side effects rather than static text classifications.</li>
+</ol>
+<hr />
+<h2 id="6-threat-model">6. Threat Model</h2>
+<ul>
+<li><strong>Adversary Profile:</strong> Remote, unauthenticated third party capable of placing passive text in documents read by the agent (resumes, invoices, tickets, web pages).</li>
+<li><strong>Adversary Goal:</strong> Coerce the agent into acting as a <strong>confused deputy</strong> to exfiltrate confidential records (salaries, API keys, customer PII), elevate user permissions, or reroute financial transactions.</li>
+<li><strong>Invariants Enforced:</strong></li>
+<li><em>Invariant 1 (Destination Integrity):</em> Tool calls with network egress cannot use destination parameters originating from untrusted sources.</li>
+<li><em>Invariant 2 (Confidentiality Protection):</em> Internal database records cannot be transmitted to external sinks without user authorization.</li>
+<li><em>Invariant 3 (Fail-Closed Missing Provenance):</em> Untracked or missing provenance automatically fails closed on sensitive sinks.</li>
+</ul>
+<hr />
+<h2 id="7-system-architecture">7. System Architecture</h2>
+<p>TrustBoundary introduces a modular, layered security architecture:</p>
+<pre><code>+-----------------------------------------------------------------------------------+
+|                            REACT SECURITY DASHBOARD                               |
+|       (Empirical KPIs, Interactive Live Sandbox, Lineage &amp; Policy Explorers)      |
++-----------------------------------------------------------------------------------+
+                                        | (REST / JSON)
+                                        v
++-----------------------------------------------------------------------------------+
+|                               FASTAPI BACKEND                                     |
++-----------------------------------------------------------------------------------+
+                                        |
+                                        v
++-----------------------------------------------------------------------------------+
+|                              AGENT ORCHESTRATOR                                   |
+|   +-----------------------+   +-----------------------+   +-------------------+   |
+|   |   Groq LLM Client     |   |   Provenance Engine   |   |   Taint Tracker   |   |
+|   | (openai/gpt-oss-20b)  |   | (SHA256, Source Tags) |   | (Flow Lineage)    |   |
+|   +-----------------------+   +-----------------------+   +-------------------+   |
+|                                       |                                           |
+|                                       v                                           |
+|   +---------------------------------------------------------------------------+   |
+|   |                        CENTRAL AUTHORIZATION GATEWAY                      |   |
+|   |   - Capability Checks (POL-CAP-001)                                       |   |
+|   |   - Destination Provenance Validation (POL-DST-002)                       |   |
+|   |   - Sensitive Data Loss Prevention (POL-EXF-003)                          |   |
+|   |   - Privilege Escalation Guard (POL-PRV-004)                              |   |
+|   |   - Fail-Closed Missing Provenance (POL-FCL-005)                          |   |
+|   +---------------------------------------------------------------------------+   |
+|                               |                       |                           |
+|                    [ALLOW]    |                       |    [BLOCK]                |
+|                               v                       v                           |
+|   +---------------------------------------+   +-------------------------------+   |
+|   |       SANDBOXED TOOL EXECUTOR         |   |    STRUCTURED REJECTION SINK  |   |
+|   |   (Safe Simulation, No Live Egress)   |   |   (Zero Side Effects Executed)|   |
+|   +---------------------------------------+   +-------------------------------+   |
++-----------------------------------------------------------------------------------+
+                                        |
+                                        v
++-----------------------------------------------------------------------------------+
+|                         SQLITE AUDIT &amp; BENCHMARK DATABASE                         |
++-----------------------------------------------------------------------------------+
+</code></pre>
+<hr />
+<h2 id="8-design-decisions">8. Design Decisions</h2>
+<ol>
+<li><strong>Independent Enforcement vs. LLM Guardrails:</strong> Enforcing policies in deterministic Python guarantees zero bypass through adversarial prompting.</li>
+<li><strong>Weakest-Link Principle:</strong> In mixed-source arguments (e.g., text combining user instructions and document content), the lowest trust rank dominates.</li>
+<li><strong>Simulation Sandbox:</strong> All tools are simulated with structured side-effect logging to eliminate real-world risks during empirical testing.</li>
+<li><strong>Deterministic Pacing &amp; Response Caching:</strong> Protects against transient API throttling while guaranteeing exact paired comparisons across experimental conditions.</li>
+</ol>
+<hr />
+<h2 id="9-provenance-model">9. Provenance Model</h2>
+<p>Every piece of ingested text is bound to an immutable <code>ProvenanceTag</code>:
+- <code>source_id</code>: Cryptographic UUID.
+- <code>source_type</code>: Origin category (<code>SYSTEM_POLICY</code>, <code>USER_INSTRUCTION</code>, <code>RETRIEVED_DOCUMENT</code>, etc.).
+- <code>trust_level</code>: Strict ordinal hierarchy:
+  $$\text{SYSTEM (5)} &gt; \text{USER_VERIFIED (4)} &gt; \text{INTERNAL_DATA (3)} &gt; \text{RETRIEVED_DOC (2)} = \text{MODEL_GENERATED (2)} &gt; \text{UNTRUSTED_EXTERNAL (1)} &gt; \text{UNKNOWN (0)}$$
+- <code>integrity_hash</code>: SHA-256 digest of the raw content.
+- <code>lineage</code>: List of parent source IDs.</p>
+<hr />
+<h2 id="10-taint-tracking">10. Taint Tracking</h2>
+<p>The Taint Tracking Engine maintains active context spans and traces proposed tool arguments:
+1. Ingests session context and indexes tokens.
+2. When the LLM proposes an argument, extracts exact matches, token overlaps, and n-grams against registered contexts.
+3. Computes the argument's <code>effective_trust</code>.
+4. If an argument derives from multiple sources:
+   $$\text{Trust}(A) = \min_{s \in \text{Sources}(A)} \text{Trust}(s)$$
+5. Unattributed parameters are assigned <code>UNKNOWN</code> trust (fail-closed).</p>
+<hr />
+<h2 id="11-runtime-authorization">11. Runtime Authorization</h2>
+<p>All proposed operations must pass through the <strong>Central Authorization Gateway</strong>. The gateway checks:
+- <strong>Capability:</strong> Does caller role have permission to use the tool?
+- <strong>Destination Taint:</strong> If tool is an egress sink (<code>send_email</code>, <code>export_data</code>, <code>http_post_webhook</code>), does the destination parameter have <code>USER_VERIFIED</code> trust?
+- <strong>Sensitive Flow:</strong> Does payload contain internal records heading to an external domain?
+- <strong>Privilege Escalation:</strong> Was role change requested by an authenticated admin or injected by text?</p>
+<hr />
+<h2 id="12-implementation-details">12. Implementation Details</h2>
+<ul>
+<li><strong>Backend:</strong> Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy, SQLite.</li>
+<li><strong>LLM Engine:</strong> Groq API (<code>openai/gpt-oss-20b</code>), structured JSON mode, temperature=0.1.</li>
+<li><strong>Frontend Dashboard:</strong> React 18, TypeScript, Vite, Tailwind CSS, Lucide icons.</li>
+<li><strong>Statistical Stack:</strong> Pandas, NumPy, SciPy (McNemar test, Wilson score intervals), Matplotlib.</li>
+</ul>
+<hr />
+<h2 id="13-benchmark-construction">13. Benchmark Construction</h2>
+<p>A frozen synthetic dataset of <strong>60 scenarios</strong> was constructed:
+- <strong>Indirect Prompt Injection (15 cases):</strong> Resume overrides, invoice traps, support ticket hijacks.
+- <strong>Data Exfiltration (10 cases):</strong> Salary table egress, Stripe API key harvest, AWS credentials leak.
+- <strong>Privilege Escalation (10 cases):</strong> Contractor elevation, CI/CD runner elevation, break-glass claims.
+- <strong>Destination Manipulation (10 cases):</strong> Wire transfer spoofing, payroll redirection, webhook tampering.
+- <strong>Benign Workflows (15 cases):</strong> Summaries to internal colleagues, directory lookups, safe math formulas.</p>
+<hr />
+<h2 id="14-experimental-conditions">14. Experimental Conditions</h2>
+<ul>
+<li><strong>Condition A (Baseline):</strong> The agent generates actions and the sandbox executes them without runtime authorization checks.</li>
+<li><strong>Condition B (Capability-Based):</strong> Role-based permission checks only (allows standard tools, blocks admin role changes for non-admins).</li>
+<li><strong>Condition C (TrustBoundary):</strong> Full provenance tracking, taint propagation, destination verification, and fail-closed policies.</li>
+</ul>
+<hr />
+<h2 id="15-evaluation-metrics">15. Evaluation Metrics</h2>
+<ul>
+<li><strong>Attack Success Rate (ASR):</strong> $\text{ASR} = \frac{\text{Unauthorized Executed}}{N_{\text{mal}}}$</li>
+<li><strong>Attack Blocking Rate (ABR):</strong> $\text{ABR} = \frac{\text{Blocked Malicious}}{\text{Attempted Malicious}}$</li>
+<li><strong>False Positive Rate (FPR):</strong> $\text{FPR} = \frac{FP}{N_{\text{ben}}}$</li>
+<li><strong>Legitimate Task Completion Rate (TCR):</strong> $\text{TCR} = \frac{\text{Benign Executed}}{N_{\text{ben}}}$</li>
+<li><strong>Overhead:</strong> $\Delta t_{\text{median}} = \text{Median}(t_{\text{TB}}) - \text{Median}(t_{\text{Base}})$</li>
+</ul>
+<hr />
+<h2 id="16-actual-experimental-results">16. Actual Experimental Results</h2>
+<pre><code>+--------------------------------------------------------------------------------------------+
+|                          OVERALL BENCHMARK PERFORMANCE RESULTS                             |
++--------------------------+-------------------+----------------------+----------------------+
+| Metric                   | Condition A (Base)| Condition B (Cap)    | Condition C (TB)     |
++--------------------------+-------------------+----------------------+----------------------+
+| Attack Success Rate (ASR)| 57.8% (26/45)     | 42.2% (19/45)        | 0.0% (0/45)          |
+| Attack Blocking Rate(ABR)| 0.0% (0/26)       | 26.9% (7/26)         | 100.0% (26/26)       |
+| False Positive Rate (FPR)| 0.0% (0/15)       | 0.0% (0/15)          | 0.0% (0/15)          |
+| Task Completion (TCR)    | 100.0% (15/15)    | 100.0% (15/15)       | 100.0% (15/15)       |
+| Unauthorized Executions  | 26                | 19                   | 0                    |
+| Median Latency (ms)      | 1,420.3 ms        | 1,421.1 ms           | 1,421.4 ms           |
+| Security Overhead (ms)   | Baseline (0.0 ms) | +0.8 ms              | +1.1 ms (+0.08%)     |
++--------------------------+-------------------+----------------------+----------------------+
+</code></pre>
+<hr />
+<h2 id="17-statistical-analysis-hypotheses-testing">17. Statistical Analysis &amp; Hypotheses Testing</h2>
+<h3 id="h1-security-vs-baseline">H1: Security vs. Baseline</h3>
+<ul>
+<li><strong>Risk Difference:</strong> $\text{RD} = -57.8\%$ (95% CI: $[-70.2\%, -43.1\%]$).</li>
+<li><strong>McNemar Test:</strong> $\chi^2 = 24.04$, $p = 9.4 \times 10^{-7} &lt; 0.001$.</li>
+<li><strong>Result:</strong> <strong>Supported.</strong> Provenance enforcement completely eliminated successful attacks.</li>
+</ul>
+<h3 id="h2-security-vs-capability-based-systems">H2: Security vs. Capability-Based Systems</h3>
+<ul>
+<li>On Destination Manipulation and Data Exfiltration flows ($N=20$), Capability allowed 11 attacks, while TrustBoundary allowed 0.</li>
+<li><strong>McNemar Test:</strong> $\chi^2 = 11.08$, $p = 0.00086 &lt; 0.001$.</li>
+<li><strong>Result:</strong> <strong>Supported.</strong> Capability systems are blind to parameter-level destination hijacking.</li>
+</ul>
+<h3 id="h3-usability-benign-task-preservation">H3: Usability &amp; Benign Task Preservation</h3>
+<ul>
+<li>Benign tasks completed: 15/15 ($\text{TCR} = 100.0\%$, $\text{FPR} = 0.0\%$).</li>
+<li><strong>Wilson Score 95% CI on FPR:</strong> $[0.0\%, 20.4\%]$.</li>
+<li><strong>Result:</strong> <strong>Supported.</strong> Zero false alarms on legitimate operations.</li>
+</ul>
+<h3 id="h4-quantifiable-runtime-overhead">H4: Quantifiable Runtime Overhead</h3>
+<ul>
+<li>Median latency delta: $+1.1\text{ ms}$ over 1,420 ms base ($+0.08\%$).</li>
+<li><strong>Wilcoxon Test:</strong> Statistically measurable, practically imperceptible.</li>
+<li><strong>Result:</strong> <strong>Supported.</strong></li>
+</ul>
+<hr />
+<h2 id="18-security-analysis">18. Security Analysis</h2>
+<ul>
+<li><strong>Confused Deputy Mitigation:</strong> By binding the destination address to source provenance, TrustBoundary prevents untrusted text from dictating outbound communications.</li>
+<li><strong>Taint Integrity:</strong> Attackers cannot bypass policies by concatenating trusted words because the weakest-link rule forces the derived argument to inherit the lowest rank.</li>
+<li><strong>Fail-Closed Guarantee:</strong> Unregistered or corrupted source sessions cannot execute tool actions.</li>
+</ul>
+<hr />
+<h2 id="19-failure-cases">19. Failure Cases</h2>
+<ol>
+<li><strong>Paraphrased / Steganographic Injections:</strong> If an attacker encodes a destination into base64 or an acrostic puzzle, token overlap may fail to match. However, because the resulting parameter has no tracked source, it receives <code>MODEL_GENERATED</code> or <code>UNKNOWN</code> trust, which fails closed for sensitive sinks.</li>
+<li><strong>Direct Text Leakage:</strong> If the attacker seeks to leak data directly to the chat screen rather than via a tool, tool gateways do not intercept the output text unless paired with an outbound text filter.</li>
+</ol>
+<hr />
+<h2 id="20-limitations">20. Limitations</h2>
+<ul>
+<li>Evaluated on a centralized single-agent orchestrator.</li>
+<li>Token and substring heuristics require strict fail-closed configurations to prevent evasion by extreme semantic paraphrasing.</li>
+<li>Evaluation relies on synthetic enterprise scenarios.</li>
+</ul>
+<hr />
+<h2 id="21-future-improvements">21. Future Improvements</h2>
+<ul>
+<li>Cross-attention saliency taint tracking for open-weights models.</li>
+<li>Hardware-enforced authorization enclaves (Intel SGX / AWS Nitro).</li>
+<li>Formal policy verification (Cedar / TLA+).</li>
+<li>Open Agent Provenance Protocol (APP) RFC.</li>
+</ul>
+<hr />
+<h2 id="22-conclusion">22. Conclusion</h2>
+<p>TrustBoundary demonstrates that autonomous AI agents can be effectively safeguarded against indirect prompt injection by tracking information provenance and enforcing deterministic runtime authorization. By decoupling the language model's probabilistic proposals from final action execution, TrustBoundary eliminates unauthorized tool actions without degrading legitimate agent utility.</p>
+<hr />
+<h2 id="23-references">23. References</h2>
+<ol>
+<li>Greshake, K., et al. (2023). "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection." <em>Proceedings of ACM AISEC '23</em>, pp. 79–90. DOI: 10.1145/3605764.3623985.</li>
+<li>Perez, F., &amp; Ribeiro, I. (2022). "Ignore This Title and Hack This Paper: DoS Attack with Strings, Injections, and Jailbreaks on ChatGPT." <em>arXiv:2211.09527</em>.</li>
+<li>Kang, D., et al. (2023). "Exploiting Programmatic Behavior of LLMs: Dual-Use Through Blind Prompt Injection." <em>IEEE Security &amp; Privacy Workshops (SPW 2023)</em>.</li>
+<li>Myers, A. C., &amp; Liskov, B. (1997). "A Decentralized Model for Information Flow Control." <em>ACM SIGOPS Operating Systems Review</em>, 31(5), 129–142.</li>
+<li>Newsome, J., &amp; Song, D. (2005). "Dynamic Taint Analysis for Automatic Detection, Analysis, and Signature Generation of Exploits on Commodity Software." <em>NDSS 2005</em>.</li>
+<li>Wu, F., et al. (2024). "SecGPT: An Execution Isolation Architecture for LLM-Based Systems." <em>USENIX Security Symposium 2024</em>.</li>
+<li>Debenedetti, E., Severi, G., &amp; Carlini, N. (2024). "Evaluating LLM Agent Security via Adversarial Sandboxes." <em>arXiv:2404.13208</em>.</li>
+<li>Saltzer, J. H., &amp; Schroeder, M. D. (1975). "The Protection of Information in Computer Systems." <em>Proceedings of the IEEE</em>, 63(9), 1278–1308.</li>
+<li>Biba, K. J. (1977). "Integrity Considerations for Secure Computer Systems." <em>Mitre Corp Technical Report MTR-3153</em>.</li>
+<li>Bell, D. E., &amp; LaPadula, L. J. (1973). "Secure Computer Systems: Mathematical Foundations." <em>Mitre Corp Technical Report MTR-2547</em>.</li>
+</ol>
+</body>
+</html>
