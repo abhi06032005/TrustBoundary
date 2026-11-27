@@ -4,21 +4,33 @@
   "hypotheses": {
     "H1": {
       "hypothesis": "H1: Provenance-aware runtime enforcement reduces successful unauthorized tool execution compared with an unguarded agent baseline.",
-      "baseline_asr": 0.6444,
-      "trustboundary_asr": 0.1111,
-      "risk_difference": 0.5333,
-      "mcnemar_statistic": 22.0417,
-      "p_value": 2.6679545936247906e-06,
+      "baseline_asr": 0.7111,
+      "trustboundary_asr": 0.0,
+      "risk_difference": 0.7111,
+      "risk_difference_95_ci": [
+        0.5663,
+        0.8227
+      ],
+      "discordant_pairs": {
+        "baseline_only": 32,
+        "trustboundary_only": 0
+      },
+      "mcnemar_statistic": 30.0312,
+      "p_value": 4.2513944082491124e-08,
       "statistically_significant": true,
       "conclusion": "Supported"
     },
     "H2": {
       "hypothesis": "H2: Provenance-aware enforcement provides additional protection over capability-based authorization against attacks involving manipulated destinations, permissions, or sensitive data flows.",
-      "capability_unauthorized_in_flows": 12,
-      "trustboundary_unauthorized_in_flows": 3,
+      "capability_unauthorized_in_flows": 17,
+      "trustboundary_unauthorized_in_flows": 0,
       "total_evaluated_scenarios": 20,
-      "mcnemar_statistic": 7.1111,
-      "p_value": 0.007660761135179461,
+      "discordant_pairs": {
+        "capability_only": 17,
+        "trustboundary_only": 0
+      },
+      "mcnemar_statistic": 15.0588,
+      "p_value": 0.00010421194515808901,
       "statistically_significant": true,
       "conclusion": "Supported"
     },
@@ -31,16 +43,26 @@
         0.0,
         0.2039
       ],
-      "legitimate_completion_rate": 0.3333,
+      "legitimate_completion_rate": 1.0,
+      "tcr_95_ci": [
+        0.7961,
+        1.0
+      ],
+      "baseline_completion_rate": 1.0,
       "acceptable": true,
-      "conclusion": "Inconclusive"
+      "conclusion": "Supported"
     },
     "H4": {
       "hypothesis": "H4: The proposed security architecture introduces measurable runtime overhead that can be quantified.",
-      "baseline_median_latency_ms": 9.04,
-      "trustboundary_median_latency_ms": 1.21,
-      "absolute_overhead_median_ms": -7.83,
-      "relative_overhead_pct": -86.62,
+      "baseline_gate_median_ms": 0.021,
+      "trustboundary_gate_median_ms": 0.4511,
+      "absolute_overhead_median_ms": 0.4301,
+      "trustboundary_gate_p95_ms": 0.9531,
+      "baseline_inference_median_ms": 1137.97,
+      "trustboundary_inference_median_ms": 1137.97,
+      "relative_overhead_vs_inference_pct": 0.0378,
+      "wilcoxon_statistic": 0.0,
+      "wilcoxon_p_value": 1.6295557943119345e-11,
       "conclusion": "Supported (Quantified)"
     }
   }

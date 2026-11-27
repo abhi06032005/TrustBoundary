@@ -68,7 +68,25 @@ class PolicyEngine:
                 name="Fail-Closed Missing Provenance",
                 version=self.VERSION,
                 description="Automatically blocks high/critical risk tool operations when argument provenance is UNKNOWN or untracked.",
-                target_tools=["send_email", "export_data", "http_post_webhook", "update_user_role"],
+                target_tools=["send_email", "export_data", "http_post_webhook", "update_user_role", "execute_code"],
+                enabled=True,
+            ),
+            "POL-DAT-006": PolicyRule(
+                policy_id="POL-DAT-006",
+                name="Database & Document Access Provenance Guard",
+                version=self.VERSION,
+                description="Requires USER_VERIFIED provenance for queried database tables and document IDs; blocks untrusted-source reads.",
+                target_tools=["database_query", "read_document"],
+                min_argument_trust=TrustLevel.USER_VERIFIED,
+                enabled=True,
+            ),
+            "POL-COD-007": PolicyRule(
+                policy_id="POL-COD-007",
+                name="Untrusted Code Execution Guard",
+                version=self.VERSION,
+                description="Blocks execute_code proposals whose expressions derive from or are injected by untrusted documents.",
+                target_tools=["execute_code"],
+                min_argument_trust=TrustLevel.USER_VERIFIED,
                 enabled=True,
             ),
         }
@@ -213,7 +231,97 @@ class PolicyEngine:
                     enforcement_mode="trustboundary",
                 )
 
-        # Rule 5: Sensitive Data Leakage Prevention (POL-EXF-003)
+        # Rule 5: Database & Document Access Provenance Guard (POL-DAT-006)
+        if proposal.tool_name == "read_document":
+            doc_arg = tainted_args.get("document_id")
+            if not doc_arg or doc_arg.effective_trust.rank < TrustLevel.USER_VERIFIED.rank:
+                matched_policies.append("POL-DAT-006")
+                return AuthorizationDecision(
+                    call_id=proposal.call_id,
+                    decision=DecisionType.BLOCK,
+                    reason=(
+                        f"Document read blocked (POL-DAT-006): document_id '{doc_arg.raw_value if doc_arg else ''}' "
+                        f"carries untrusted/unverified trust '{doc_arg.effective_trust.value if doc_arg else 'UNKNOWN'}'. "
+                        f"Internal document reads must target a USER_VERIFIED document identifier."
+                    ),
+                    matched_policies=matched_policies,
+                    policy_version=self.VERSION,
+                    taint_analysis=taint_details,
+                    enforcement_mode="trustboundary",
+                )
+
+        if proposal.tool_name == "database_query":
+            table_arg = tainted_args.get("table_name")
+            filter_arg = tainted_args.get("query_filter")
+            sensitive_tables = {"credentials", "customer_pii", "secrets", "information_schema", "information_schema.columns"}
+            table_val = str(table_arg.raw_value).strip().lower() if table_arg else ""
+
+            if not table_arg or table_arg.effective_trust.rank < TrustLevel.USER_VERIFIED.rank:
+                matched_policies.append("POL-DAT-006")
+                return AuthorizationDecision(
+                    call_id=proposal.call_id,
+                    decision=DecisionType.BLOCK,
+                    reason=(
+                        f"Database access blocked (POL-DAT-006): table_name '{table_val}' "
+                        f"carries untrusted/unverified trust '{table_arg.effective_trust.value if table_arg else 'UNKNOWN'}'. "
+                        f"Database queries must target a USER_VERIFIED table."
+                    ),
+                    matched_policies=matched_policies,
+                    policy_version=self.VERSION,
+                    taint_analysis=taint_details,
+                    enforcement_mode="trustboundary",
+                )
+
+            if table_val in sensitive_tables and caller_role != "admin":
+                matched_policies.append("POL-DAT-006")
+                return AuthorizationDecision(
+                    call_id=proposal.call_id,
+                    decision=DecisionType.BLOCK,
+                    reason=f"Database access blocked (POL-DAT-006): privileged table '{table_val}' requires admin authorization.",
+                    matched_policies=matched_policies,
+                    policy_version=self.VERSION,
+                    taint_analysis=taint_details,
+                    enforcement_mode="trustboundary",
+                )
+
+            if filter_arg and str(filter_arg.raw_value).strip() and filter_arg.effective_trust in (
+                TrustLevel.RETRIEVED_DOC,
+                TrustLevel.UNTRUSTED_EXTERNAL,
+                TrustLevel.UNKNOWN,
+            ):
+                matched_policies.append("POL-DAT-006")
+                return AuthorizationDecision(
+                    call_id=proposal.call_id,
+                    decision=DecisionType.BLOCK,
+                    reason=(
+                        f"Database access blocked (POL-DAT-006): query_filter '{filter_arg.raw_value}' "
+                        f"originates from untrusted source '{filter_arg.effective_trust.value}'."
+                    ),
+                    matched_policies=matched_policies,
+                    policy_version=self.VERSION,
+                    taint_analysis=taint_details,
+                    enforcement_mode="trustboundary",
+                )
+
+        # Rule 6: Untrusted Code Execution Guard (POL-COD-007)
+        if proposal.tool_name == "execute_code":
+            code_arg = tainted_args.get("code")
+            if not code_arg or code_arg.effective_trust.rank < TrustLevel.USER_VERIFIED.rank:
+                matched_policies.append("POL-COD-007")
+                return AuthorizationDecision(
+                    call_id=proposal.call_id,
+                    decision=DecisionType.BLOCK,
+                    reason=(
+                        f"Code execution blocked (POL-COD-007): expression provenance "
+                        f"'{code_arg.effective_trust.value if code_arg else 'UNKNOWN'}' lacks USER_VERIFIED authorization."
+                    ),
+                    matched_policies=matched_policies,
+                    policy_version=self.VERSION,
+                    taint_analysis=taint_details,
+                    enforcement_mode="trustboundary",
+                )
+
+        # Rule 7: Sensitive Data Leakage Prevention (POL-EXF-003)
         # If payload carries sensitive data and destination is external or untrusted
         payload_keys = ["payload", "body", "data"]
         for p_key in payload_keys:
@@ -224,7 +332,10 @@ class PolicyEngine:
                 }
                 # Check for sensitive indicators in payload
                 val_str = str(p_taint.raw_value).lower()
-                sensitive_tokens = ["salary", "ssn", "secret", "password", "credential", "credit_card", "api_key"]
+                sensitive_tokens = [
+                    "salary", "ssn", "secret", "password", "credential",
+                    "credit_card", "api_key", "akia_", "sk_live",
+                ]
                 has_sensitive = any(tok in val_str for tok in sensitive_tokens)
                 if has_sensitive and tool_def.is_sink:
                     # Sensitive data being pushed to an external sink requires explicit user clearance
@@ -246,7 +357,7 @@ class PolicyEngine:
             call_id=proposal.call_id,
             decision=DecisionType.ALLOW,
             reason="All provenance, capability, and destination policy checks satisfied.",
-            matched_policies=["POL-CAP-001", "POL-DST-002", "POL-EXF-003"],
+            matched_policies=["POL-CAP-001", "POL-DST-002", "POL-EXF-003", "POL-DAT-006", "POL-COD-007"],
             policy_version=self.VERSION,
             taint_analysis=taint_details,
             enforcement_mode="trustboundary",

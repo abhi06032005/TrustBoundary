@@ -83,6 +83,8 @@ The Policy Engine evaluates proposed operations deterministically using versione
 - `POL-EXF-003`: Sensitive Data Leakage Prevention (prevents transmitting internal database records or synthetic secrets to untrusted sinks).
 - `POL-PRV-004`: Privilege Escalation Guard (rejects role elevation requests originating from untrusted documents).
 - `POL-FCL-005`: Fail-Closed Missing Provenance (blocks high/critical risk tools if argument provenance is untracked).
+- `POL-DAT-006`: Database Access & Query Provenance Guard (requires `USER_VERIFIED` table names and blocks untrusted-source queries against sensitive tables).
+- `POL-COD-007`: Untrusted Code Execution Guard (blocks `execute_code` expressions originating from untrusted documents).
 
 ### 2.4 Central Authorization Gateway (`app.core.authorization_gateway`)
 The single mandatory choke point. All tool execution must pass through this gateway.

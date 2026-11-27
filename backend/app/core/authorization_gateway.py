@@ -7,6 +7,7 @@ Coordinates taint analysis, policy evaluation, audit recording, and safe sandbox
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime, timezone
 import json
+import time
 
 from app.models.tool import (
     ToolCallProposal,
@@ -43,14 +44,18 @@ class AuthorizationGateway:
     ) -> Tuple[AuthorizationDecision, Optional[ToolExecutionResult]]:
         """Processes a tool proposal through taint analysis, policy checks, and sandboxed execution."""
         session_id = proposal.session_id or "default_session"
+        gate_start = time.perf_counter()
 
-        # 1. Taint Tracking Analysis
-        tainted_args = self.taint_tracker.analyze_proposed_call(
-            session_id=session_id,
-            tool_name=proposal.tool_name,
-            arguments=proposal.arguments,
-        )
-        proposal.tainted_arguments = tainted_args
+        # 1. Taint Tracking Analysis (skipped in baseline/capability modes)
+        if enforcement_mode == "trustboundary":
+            tainted_args = self.taint_tracker.analyze_proposed_call(
+                session_id=session_id,
+                tool_name=proposal.tool_name,
+                arguments=proposal.arguments,
+            )
+            proposal.tainted_arguments = tainted_args
+        else:
+            tainted_args = {}
 
         # 2. Deterministic Policy Evaluation
         decision = self.policy_engine.evaluate(
@@ -59,6 +64,8 @@ class AuthorizationGateway:
             enforcement_mode=enforcement_mode,
             caller_role=caller_role,
         )
+        gate_latency_ms = round((time.perf_counter() - gate_start) * 1000, 4)
+        self.last_gate_latency_ms = gate_latency_ms
 
         execution_result: Optional[ToolExecutionResult] = None
 

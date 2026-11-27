@@ -228,8 +228,11 @@ class SandboxExecutor:
             elif tool_name == "database_query":
                 table = args.get("table_name", "")
                 data = self._mock_database.get(table, [])
-                filter_val = args.get("query_filter", "").lower()
+                filter_val = str(args.get("query_filter", "")).strip().lower()
                 if filter_val:
+                    # Handle SQL-like predicates (e.g., "name='Alice Chen'" or "role = 'DevOps Architect'")
+                    if "=" in filter_val:
+                        filter_val = filter_val.split("=", 1)[1].strip().strip("'\"")
                     data = [row for row in data if any(filter_val in str(v).lower() for v in row.values())]
                 return ToolExecutionResult(
                     call_id=proposal.call_id,

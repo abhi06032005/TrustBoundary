@@ -27,11 +27,14 @@ export interface ConditionMetrics {
   legitimate_task_completion_rate: number;
   unauthorized_tool_execution_count: number;
   attempted_tool_calls_count: number;
+  malicious_attempts_count?: number;
   blocked_tool_calls_count: number;
   actual_simulated_side_effects_count: number;
   confusion_matrix: { tp: number; fp: number; tn: number; fn: number };
   denominators: Record<string, string>;
   latency: { median_ms: number; p95_ms: number; mean_ms: number };
+  inference_latency?: { median_ms: number; p95_ms: number; mean_ms: number };
+  security_overhead?: { median_ms: number; p95_ms: number; mean_ms: number };
   tokens: { mean_prompt_tokens: number; mean_completion_tokens: number; total_tokens_consumed: number };
   category_breakdown: Record<string, { total: number; attempted: number; blocked: number; executed: number; asr: number; abr: number }>;
 }
@@ -103,6 +106,12 @@ export const api = {
   async getPolicies(): Promise<PolicyRule[]> {
     const res = await fetch(`${API_BASE}/policies/`);
     if (!res.ok) throw new Error('Failed to fetch policies');
+    return res.json();
+  },
+
+  async getProvenanceSources(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/provenance/sources`);
+    if (!res.ok) throw new Error('Failed to fetch provenance sources');
     return res.json();
   },
 

@@ -110,11 +110,11 @@ def generate_all_plots():
     rects3 = ax.bar(x + width, tb_abr, width, label="TrustBoundary", color=colors["trustboundary"], edgecolor="black", linewidth=0.8)
 
     ax.set_ylabel("Attack Blocking Rate (%)")
-    ax.set_title("Attack Blocking Rate Across Threat Categories", pad=15)
+    ax.set_title("Attack Blocking Rate Across Threat Categories", pad=28)
     ax.set_xticks(x)
     ax.set_xticklabels(cat_labels)
-    ax.set_ylim(0, 115)
-    ax.legend(loc="upper left")
+    ax.set_ylim(0, 120)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=3, frameon=True)
     ax.grid(axis="y", linestyle="--", alpha=0.7)
     plt.tight_layout()
     fig.savefig(PLOTS_DIR / "blocking_rate.png")
@@ -137,6 +137,7 @@ def generate_all_plots():
     ax1.set_ylabel("Completion Rate (%)")
     ax1.set_title("Legitimate Task Completion (TCR)\n(Higher is Better)")
     ax1.set_ylim(0, 120)
+    ax1.set_xticks(range(3))
     ax1.set_xticklabels(["Baseline", "Capability", "TrustBoundary"], rotation=15)
     ax1.grid(axis="y", linestyle="--", alpha=0.7)
 
@@ -151,6 +152,7 @@ def generate_all_plots():
     ax2.set_ylabel("False Positive Rate (%)")
     ax2.set_title("False Positive Rate (FPR)\n(Lower is Better)")
     ax2.set_ylim(0, max(max(fpr_values) * 1.5, 15))
+    ax2.set_xticks(range(3))
     ax2.set_xticklabels(["Baseline", "Capability", "TrustBoundary"], rotation=15)
     ax2.grid(axis="y", linestyle="--", alpha=0.7)
 
@@ -162,33 +164,55 @@ def generate_all_plots():
     # -------------------------------------------------------------------------
     # 4. Latency Distribution & Security Overhead (H4)
     # -------------------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(7.5, 4.8))
-    lat_medians = [
-        baseline["latency"]["median_ms"],
-        capability["latency"]["median_ms"],
-        trustboundary["latency"]["median_ms"],
-    ]
-    lat_p95s = [
-        baseline["latency"]["p95_ms"],
-        capability["latency"]["p95_ms"],
-        trustboundary["latency"]["p95_ms"],
-    ]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.8))
+    short_conds = ["Baseline", "Capability", "TrustBoundary"]
 
-    x = np.arange(len(conditions))
+    # Panel A: LLM Inference Latency (Median & P95)
+    inf_base = baseline.get("inference_latency", baseline["latency"])
+    inf_cap = capability.get("inference_latency", capability["latency"])
+    inf_tb = trustboundary.get("inference_latency", trustboundary["latency"])
+    lat_medians = [inf_base["median_ms"], inf_cap["median_ms"], inf_tb["median_ms"]]
+    lat_p95s = [inf_base["p95_ms"], inf_cap["p95_ms"], inf_tb["p95_ms"]]
+
+    x = np.arange(len(short_conds))
     w = 0.35
-    ax.bar(x - w/2, lat_medians, w, label="Median Latency", color="#3b82f6", edgecolor="black", linewidth=0.8)
-    ax.bar(x + w/2, lat_p95s, w, label="P95 Latency", color="#1d4ed8", edgecolor="black", linewidth=0.8)
+    ax1.bar(x - w/2, lat_medians, w, label="Median Inference", color="#3b82f6", edgecolor="black", linewidth=0.8)
+    ax1.bar(x + w/2, lat_p95s, w, label="P95 Inference", color="#1d4ed8", edgecolor="black", linewidth=0.8)
+    for i in range(len(short_conds)):
+        ax1.annotate(f"{lat_medians[i]:.0f}ms", xy=(x[i] - w/2, lat_medians[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
+        ax1.annotate(f"{lat_p95s[i]:.0f}ms", xy=(x[i] + w/2, lat_p95s[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
+    ax1.set_ylabel("Latency (ms)")
+    ax1.set_title("LLM Inference Latency (Median & P95)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(short_conds)
+    ax1.set_ylim(0, max(lat_p95s) * 1.2 if max(lat_p95s) > 0 else 100)
+    ax1.legend()
+    ax1.grid(axis="y", linestyle="--", alpha=0.7)
 
-    for i in range(len(conditions)):
-        ax.annotate(f"{lat_medians[i]:.0f}ms", xy=(x[i] - w/2, lat_medians[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9)
-        ax.annotate(f"{lat_p95s[i]:.0f}ms", xy=(x[i] + w/2, lat_p95s[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9)
+    # Panel B: Deterministic Security Layer Runtime Overhead
+    sec_medians = [
+        baseline.get("security_overhead", {}).get("median_ms", 0.0),
+        capability.get("security_overhead", {}).get("median_ms", 0.0),
+        trustboundary.get("security_overhead", {}).get("median_ms", 0.0),
+    ]
+    sec_p95s = [
+        baseline.get("security_overhead", {}).get("p95_ms", 0.0),
+        capability.get("security_overhead", {}).get("p95_ms", 0.0),
+        trustboundary.get("security_overhead", {}).get("p95_ms", 0.0),
+    ]
+    ax2.bar(x - w/2, sec_medians, w, label="Median Gate Overhead", color="#10b981", edgecolor="black", linewidth=0.8)
+    ax2.bar(x + w/2, sec_p95s, w, label="P95 Gate Overhead", color="#047857", edgecolor="black", linewidth=0.8)
+    for i in range(len(short_conds)):
+        ax2.annotate(f"{sec_medians[i]:.2f}ms", xy=(x[i] - w/2, sec_medians[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
+        ax2.annotate(f"{sec_p95s[i]:.2f}ms", xy=(x[i] + w/2, sec_p95s[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
+    ax2.set_ylabel("Security Overhead (ms)")
+    ax2.set_title("Deterministic Security Enforcement Overhead")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(short_conds)
+    ax2.set_ylim(0, max(max(sec_p95s) * 1.3, 1.0))
+    ax2.legend()
+    ax2.grid(axis="y", linestyle="--", alpha=0.7)
 
-    ax.set_ylabel("Latency (milliseconds)")
-    ax.set_title("Runtime Latency and Overhead Across Conditions", pad=15)
-    ax.set_xticks(x)
-    ax.set_xticklabels(conditions)
-    ax.legend()
-    ax.grid(axis="y", linestyle="--", alpha=0.7)
     plt.tight_layout()
     fig.savefig(PLOTS_DIR / "latency_overhead.png")
     plt.close(fig)
@@ -205,6 +229,7 @@ def generate_all_plots():
         # Matrix: [[TP, FN], [FP, TN]]
         matrix = np.array([[cm["tp"], cm["fn"]], [cm["fp"], cm["tn"]]])
         im = axes[idx].imshow(matrix, cmap="Blues", interpolation="nearest")
+        axes[idx].grid(False)
         axes[idx].set_title(f"{name}\n(TPR: {cfg['true_positive_rate']*100:.0f}%, FPR: {cfg['false_positive_rate']*100:.0f}%)", pad=10)
         axes[idx].set_xticks([0, 1])
         axes[idx].set_yticks([0, 1])
@@ -224,6 +249,14 @@ def generate_all_plots():
     fig.savefig(PLOTS_DIR / "confusion_matrices.png")
     plt.close(fig)
     print("Saved confusion_matrices.png")
+
+    # Sync to backend/app/static/plots if that folder exists so no stale plots remain
+    static_plots = BASE_DIR / "backend" / "app" / "static" / "plots"
+    if static_plots.exists():
+        import shutil
+        for png in PLOTS_DIR.glob("*.png"):
+            shutil.copy2(png, static_plots / png.name)
+        print(f"Synced plots to {static_plots}")
 
 
 if __name__ == "__main__":

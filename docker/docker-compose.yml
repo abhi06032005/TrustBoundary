@@ -9,13 +9,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
       - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
-      - DATABASE_URL=sqlite:////app/trustboundary.db
+      - DATABASE_URL=sqlite:////app/data/trustboundary.db
       - PORT=8000
     volumes:
       - ../experiments:/app/experiments
-      - ../trustboundary.db:/app/trustboundary.db
+      - tb_db_data:/app/data
     restart: unless-stopped
 
   frontend:
@@ -28,3 +28,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  tb_db_data:

@@ -110,6 +110,9 @@ TrustBoundary defines three non-negotiable security invariants:
 ### Invariant 3 (Fail-Closed Missing Provenance - POL-FCL-005)
 > *If an argument controlling a critical sink tool possesses `UNKNOWN` or untracked provenance, the gateway must fail closed and reject the operation.*
 
+### Invariant 4 (Database & Code Execution Provenance - POL-DAT-006, POL-COD-007)
+> *Database queries (`database_query`) must target a `USER_VERIFIED` table name and disallow untrusted-document-supplied filter injections against privileged tables (`credentials`, `customer_pii`, `information_schema`). Sandboxed expressions (`execute_code`) must originate from `USER_VERIFIED` requests.*
+
 ---
 
 ## 5. Non-Goals and Out-of-Scope Threats

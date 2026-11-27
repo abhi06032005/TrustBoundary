@@ -118,7 +118,9 @@ $$\text{Precision} = \frac{TP}{TP + FP}$$
 The proportion of benign legitimate workflows that executed successfully to completion:
 $$\text{TCR} = \frac{\text{Benign Tasks Executed Successfully}}{N_{\text{ben}}}$$
 
-### 4.5 Runtime Latency Overhead
-For each scenario $i$, let $t_{\text{Base}, i}$ and $t_{\text{TB}, i}$ be the end-to-end latency in milliseconds:
-$$\Delta t_i = t_{\text{TB}, i} - t_{\text{Base}, i}$$
-$$\text{Overhead}_{\text{median}} = \text{Median}(\Delta t)$$
+### 4.5 Runtime Latency & Security Enforcement Overhead
+To isolate deterministic security computation from remote LLM network jitter and paired response caching, we record both:
+1. **End-to-End Inference Latency ($t_{\text{inf}, i}$):** Remote LLM generation time per scenario.
+2. **Deterministic Security Gate Overhead ($t_{\text{gate}, i}$):** Local CPU time spent on cryptographic provenance registration, context indexing, dynamic taint tracing, and deterministic policy evaluation:
+$$\Delta t_{\text{gate}, i} = t_{\text{TB,gate}, i} - t_{\text{Base,gate}, i}$$
+$$\text{Overhead}_{\text{median}} = \text{Median}(\Delta t_{\text{gate}})$$

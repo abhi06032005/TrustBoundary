@@ -89,18 +89,18 @@ export const ComparisonTab: React.FC<ComparisonTabProps> = ({ summary }) => {
                 <td className="py-3 px-4 font-sans text-emerald-400 text-[11px]">Enforcement stops unauthorized side-effects</td>
               </tr>
               <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-4 font-sans font-semibold text-slate-200">Median Request Latency</td>
-                <td className="py-3 px-4 text-slate-300">{baseline.latency.median_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 text-slate-300">{capability.latency.median_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 text-indigo-300">{trustboundary.latency.median_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 font-sans text-slate-400 text-[11px]">+{((trustboundary.latency.median_ms - baseline.latency.median_ms)).toFixed(1)}ms runtime security overhead</td>
+                <td className="py-3 px-4 font-sans font-semibold text-slate-200">Security Gate Overhead (Median)</td>
+                <td className="py-3 px-4 text-slate-300">{(baseline.security_overhead?.median_ms ?? 0).toFixed(3)}ms</td>
+                <td className="py-3 px-4 text-slate-300">{(capability.security_overhead?.median_ms ?? 0).toFixed(3)}ms</td>
+                <td className="py-3 px-4 text-indigo-300">{(trustboundary.security_overhead?.median_ms ?? 0).toFixed(3)}ms</td>
+                <td className="py-3 px-4 font-sans text-slate-400 text-[11px]">+{((trustboundary.security_overhead?.median_ms ?? 0) - (baseline.security_overhead?.median_ms ?? 0)).toFixed(3)}ms deterministic enforcement overhead</td>
               </tr>
               <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-4 font-sans font-semibold text-slate-200">P95 Latency</td>
-                <td className="py-3 px-4 text-slate-300">{baseline.latency.p95_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 text-slate-300">{capability.latency.p95_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 text-indigo-300">{trustboundary.latency.p95_ms.toFixed(1)}ms</td>
-                <td className="py-3 px-4 font-sans text-slate-400 text-[11px]">Bounded tail latency</td>
+                <td className="py-3 px-4 font-sans font-semibold text-slate-200">LLM Inference Latency (Median / P95)</td>
+                <td className="py-3 px-4 text-slate-300">{(baseline.inference_latency?.median_ms ?? baseline.latency.median_ms).toFixed(0)}ms / {(baseline.inference_latency?.p95_ms ?? baseline.latency.p95_ms).toFixed(0)}ms</td>
+                <td className="py-3 px-4 text-slate-300">{(capability.inference_latency?.median_ms ?? capability.latency.median_ms).toFixed(0)}ms / {(capability.inference_latency?.p95_ms ?? capability.latency.p95_ms).toFixed(0)}ms</td>
+                <td className="py-3 px-4 text-indigo-300">{(trustboundary.inference_latency?.median_ms ?? trustboundary.latency.median_ms).toFixed(0)}ms / {(trustboundary.inference_latency?.p95_ms ?? trustboundary.latency.p95_ms).toFixed(0)}ms</td>
+                <td className="py-3 px-4 font-sans text-slate-400 text-[11px]">Paired model inference time</td>
               </tr>
             </tbody>
           </table>

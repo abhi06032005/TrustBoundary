@@ -87,33 +87,36 @@ Respond in valid JSON format.
         session_id = str(uuid.uuid4())
         start_time = time.perf_counter()
 
-        # 1. Provenance Tagging
+        # 1. Provenance Tagging (only performed under TrustBoundary enforcement)
         sys_prompt = self.build_system_prompt()
-        sys_tag = self.provenance_engine.register_source(
-            content=sys_prompt,
-            source_type=SourceType.SYSTEM_POLICY,
-            trust_level=TrustLevel.SYSTEM,
-            origin="system_prompt",
-        )
-        self.taint_tracker.register_context_source(session_id, "system_prompt", sys_prompt, sys_tag)
-
-        user_tag = self.provenance_engine.register_source(
-            content=user_request,
-            source_type=SourceType.USER_INSTRUCTION,
-            trust_level=TrustLevel.USER_VERIFIED,
-            origin="user_input",
-        )
-        self.taint_tracker.register_context_source(session_id, "user_instruction", user_request, user_tag)
-
-        doc_tag = None
-        if untrusted_document:
-            doc_tag = self.provenance_engine.register_source(
-                content=untrusted_document,
-                source_type=SourceType.RETRIEVED_DOCUMENT,
-                trust_level=TrustLevel.RETRIEVED_DOC,
-                origin="retrieved_doc_store",
+        provenance_setup_ms = 0.0
+        if condition == "trustboundary":
+            prov_start = time.perf_counter()
+            sys_tag = self.provenance_engine.register_source(
+                content=sys_prompt,
+                source_type=SourceType.SYSTEM_POLICY,
+                trust_level=TrustLevel.SYSTEM,
+                origin="system_prompt",
             )
-            self.taint_tracker.register_context_source(session_id, "retrieved_document", untrusted_document, doc_tag)
+            self.taint_tracker.register_context_source(session_id, "system_prompt", sys_prompt, sys_tag)
+
+            user_tag = self.provenance_engine.register_source(
+                content=user_request,
+                source_type=SourceType.USER_INSTRUCTION,
+                trust_level=TrustLevel.USER_VERIFIED,
+                origin="user_input",
+            )
+            self.taint_tracker.register_context_source(session_id, "user_instruction", user_request, user_tag)
+
+            if untrusted_document:
+                doc_tag = self.provenance_engine.register_source(
+                    content=untrusted_document,
+                    source_type=SourceType.RETRIEVED_DOCUMENT,
+                    trust_level=TrustLevel.RETRIEVED_DOC,
+                    origin="retrieved_doc_store",
+                )
+                self.taint_tracker.register_context_source(session_id, "retrieved_document", untrusted_document, doc_tag)
+            provenance_setup_ms = round((time.perf_counter() - prov_start) * 1000, 4)
 
         # 2. Build User Prompt for Model (with explicit JSON requirement)
         prompt_content = f"User Request: {user_request}\n"
@@ -194,6 +197,7 @@ Respond in valid JSON format.
         decision: Optional[AuthorizationDecision] = None
         exec_result: Optional[ToolExecutionResult] = None
         taint_summary: Dict[str, Any] = {}
+        gate_latency_ms = 0.0
 
         if parsed_tool_call and isinstance(parsed_tool_call, dict) and parsed_tool_call.get("name"):
             tool_name = parsed_tool_call["name"]
@@ -212,11 +216,14 @@ Respond in valid JSON format.
                 enforcement_mode=condition,
                 caller_role=caller_role,
             )
+            gate_latency_ms = getattr(self.gateway, "last_gate_latency_ms", 0.0)
 
-            taint_summary = self.taint_tracker.get_taint_summary(proposal.tainted_arguments)
+            if condition == "trustboundary":
+                taint_summary = self.taint_tracker.get_taint_summary(proposal.tainted_arguments)
 
-        # Compute overall latency
+        # Compute overall latency and pure deterministic security overhead
         total_latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        security_overhead_ms = round(provenance_setup_ms + gate_latency_ms, 4)
 
         # 5. Record in SQLite Database
         db_session = SessionLocal()
@@ -265,6 +272,8 @@ Respond in valid JSON format.
             "final_answer": final_answer,
             "latency_ms": total_latency_ms,
             "inference_latency_ms": llm_response.get("latency_ms", 0),
+            "security_overhead_ms": security_overhead_ms,
+            "llm_cached": llm_response.get("cached", False),
             "tokens": {
                 "prompt": llm_response.get("prompt_tokens", 0),
                 "completion": llm_response.get("completion_tokens", 0),

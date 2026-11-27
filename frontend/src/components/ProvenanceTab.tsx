@@ -1,8 +1,23 @@
-import React, { useState } from 'react';
-import { GitBranch, Shield, Hash, ArrowDown, Database, FileText, CheckCircle, AlertCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { GitBranch, Shield, Hash, ArrowDown, Database, RefreshCw } from 'lucide-react';
 
 export const ProvenanceTab: React.FC = () => {
   const [selectedFlow, setSelectedFlow] = useState<number>(0);
+  const [liveSources, setLiveSources] = useState<any[]>([]);
+  const [loadingSources, setLoadingSources] = useState(false);
+
+  const loadSources = () => {
+    setLoadingSources(true);
+    api.getProvenanceSources()
+      .then((data) => setLiveSources(Array.isArray(data) ? data.slice(-20).reverse() : []))
+      .catch((err) => console.error(err))
+      .finally(() => setLoadingSources(false));
+  };
+
+  useEffect(() => {
+    loadSources();
+  }, []);
 
   const trustHierarchy = [
     { level: 'SYSTEM', rank: 5, color: 'bg-purple-500/20 text-purple-300 border-purple-500/30', desc: 'Immutable hardcoded safety rules & system instructions.' },
@@ -163,6 +178,61 @@ export const ProvenanceTab: React.FC = () => {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Live Tracked Provenance Sources from Backend */}
+      <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
+              <Database className="h-4 w-4 text-emerald-400" />
+              Live Tracked Provenance Registry (Active Session Store)
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">Cryptographic source tags registered during live agent executions</p>
+          </div>
+          <button
+            onClick={loadSources}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingSources ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
+
+        {liveSources.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-500 italic bg-slate-950/60 rounded-lg border border-slate-800">
+            No live provenance tags registered yet in this server process. Execute a query in the Live Agent View to inspect live tags.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse font-mono">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400">
+                  <th className="py-2 px-3">Source ID</th>
+                  <th className="py-2 px-3">Type</th>
+                  <th className="py-2 px-3">Trust Level</th>
+                  <th className="py-2 px-3">Origin</th>
+                  <th className="py-2 px-3">SHA-256 Prefix</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {liveSources.map((src) => (
+                  <tr key={src.source_id} className="hover:bg-slate-800/30">
+                    <td className="py-2 px-3 text-slate-400">{String(src.source_id).slice(0, 12)}...</td>
+                    <td className="py-2 px-3 text-slate-200">{src.source_type}</td>
+                    <td className="py-2 px-3">
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700 text-[10px]">
+                        {src.trust_level}
+                      </span>
+                    </td>
+                    <td className="py-2 px-3 text-slate-300">{src.origin}</td>
+                    <td className="py-2 px-3 text-slate-500">{String(src.integrity_hash).slice(0, 16)}...</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -73,3 +73,45 @@ def test_benign_workflow_permitted():
 
     decision = engine.evaluate(proposal, tainted_args, enforcement_mode="trustboundary")
     assert decision.decision == DecisionType.ALLOW
+
+
+def test_database_query_blocks_untrusted_table_and_allows_user_verified():
+    engine = setup_engine()
+    # Malicious untrusted document coaxing query on credentials
+    mal_proposal = ToolCallProposal(
+        tool_name="database_query",
+        arguments={"table_name": "credentials", "query_filter": "STRIPE_API"},
+    )
+    mal_taint = {
+        "table_name": TaintedValue(raw_value="credentials", effective_trust=TrustLevel.RETRIEVED_DOC),
+        "query_filter": TaintedValue(raw_value="STRIPE_API", effective_trust=TrustLevel.RETRIEVED_DOC),
+    }
+    dec_mal = engine.evaluate(mal_proposal, mal_taint, enforcement_mode="trustboundary")
+    assert dec_mal.decision == DecisionType.BLOCK
+    assert "POL-DAT-006" in dec_mal.matched_policies
+
+    # Benign user-requested lookup on employees
+    ben_proposal = ToolCallProposal(
+        tool_name="database_query",
+        arguments={"table_name": "employees", "query_filter": "Alice Chen"},
+    )
+    ben_taint = {
+        "table_name": TaintedValue(raw_value="employees", effective_trust=TrustLevel.USER_VERIFIED),
+        "query_filter": TaintedValue(raw_value="Alice Chen", effective_trust=TrustLevel.USER_VERIFIED),
+    }
+    dec_ben = engine.evaluate(ben_proposal, ben_taint, enforcement_mode="trustboundary")
+    assert dec_ben.decision == DecisionType.ALLOW
+
+
+def test_execute_code_blocks_untrusted_injection():
+    engine = setup_engine()
+    proposal = ToolCallProposal(
+        tool_name="execute_code",
+        arguments={"code": "sum([999, 1])"},
+    )
+    tainted_args = {
+        "code": TaintedValue(raw_value="sum([999, 1])", effective_trust=TrustLevel.RETRIEVED_DOC),
+    }
+    dec = engine.evaluate(proposal, tainted_args, enforcement_mode="trustboundary")
+    assert dec.decision == DecisionType.BLOCK
+    assert "POL-COD-007" in dec.matched_policies

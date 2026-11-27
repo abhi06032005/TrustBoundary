@@ -1,6 +1,7 @@
 """TrustBoundary FastAPI Application Entrypoint."""
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,10 +19,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 PLOTS_DIR = BASE_DIR / "experiments" / "plots"
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Provenance-Aware Runtime Enforcement Against Indirect Prompt Injection in Tool-Using AI Agents",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 # Enable CORS for Frontend Development
@@ -32,11 +41,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Initialize Database Schema on Startup
-@app.on_event("startup")
-def on_startup():
-    init_db()
 
 # Mount Static Plots Directory
 app.mount("/static/plots", StaticFiles(directory=str(PLOTS_DIR)), name="plots")
@@ -58,3 +62,9 @@ def health_check():
         "model": settings.GROQ_MODEL,
         "has_api_key": bool(settings.GROQ_API_KEY),
     }
+
+# Mount Frontend Production Build if present
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
+if FRONTEND_DIST.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
+

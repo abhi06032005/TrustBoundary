@@ -40,6 +40,14 @@ class TaintTracker:
             "tokens": set(re.findall(r"\b[A-Za-z0-9_.@:/-]+\b", content.lower())),
         }
 
+    @staticmethod
+    def _contains_exact_span(haystack_lower: str, needle_lower: str) -> bool:
+        """Boundary-aware substring check preventing partial-word false matches (e.g. 'admin' in 'administrator')."""
+        if not needle_lower or len(needle_lower) < 2:
+            return False
+        pattern = r"(?<![a-z0-9_])" + re.escape(needle_lower) + r"(?![a-z0-9_])"
+        return bool(re.search(pattern, haystack_lower))
+
     def analyze_argument(
         self,
         session_id: str,
@@ -60,20 +68,31 @@ class TaintTracker:
                 lineage_history=[{"action": "untracked", "reason": "No active session context"}],
             )
 
-        contributing_tags: List[ProvenanceTag] = []
-        spans: List[TaintedSpan] = []
         normalized_arg = val_str.strip().lower()
+        arg_tokens = set(re.findall(r"\b[A-Za-z0-9_.@:/-]+\b", normalized_arg))
 
-        # Check exact and substring overlap with all registered context sources
-        for ctx_name, ctx_data in contexts.items():
-            ctx_content = ctx_data["content"]
-            ctx_tag: ProvenanceTag = ctx_data["tag"]
-            ctx_tokens = ctx_data["tokens"]
+        # Note: SYSTEM_POLICY (system prompt tool schema documentation) must NOT endorse
+        # user-supplied tool arguments — otherwise schema keywords like 'employees' or 'admin'
+        # could allow untrusted inputs to impersonate system-endorsed parameters.
+        trusted_contexts = {
+            name: data
+            for name, data in contexts.items()
+            if data["tag"].trust_level == TrustLevel.USER_VERIFIED
+        }
+        trusted_tokens = set()
+        for data in trusted_contexts.values():
+            trusted_tokens.update(data["tokens"])
 
-            # Substring match (for URLs, emails, filenames, commands, names)
-            if normalized_arg and normalized_arg in ctx_content.lower():
-                contributing_tags.append(ctx_tag)
-                spans.append(
+        # Step 1: Check explicit verbatim endorsement in trusted contexts (SYSTEM / USER_VERIFIED).
+        # Under DLM endorsement semantics, if a trusted user explicitly supplies a literal parameter
+        # (e.g. 'alice@company.internal' or 'employees'), an untrusted file repeating it cannot revoke trust.
+        trusted_exact_tags: List[ProvenanceTag] = []
+        trusted_exact_spans: List[TaintedSpan] = []
+        for ctx_name, ctx_data in trusted_contexts.items():
+            if self._contains_exact_span(ctx_data["content"].lower(), normalized_arg):
+                ctx_tag: ProvenanceTag = ctx_data["tag"]
+                trusted_exact_tags.append(ctx_tag)
+                trusted_exact_spans.append(
                     TaintedSpan(
                         start_char=0,
                         end_char=len(val_str),
@@ -82,14 +101,62 @@ class TaintTracker:
                         text_snippet=val_str[:120],
                     )
                 )
+
+        if trusted_exact_tags:
+            min_tag = min(trusted_exact_tags, key=lambda t: t.trust_level.rank)
+            return TaintedValue(
+                raw_value=arg_value,
+                contributing_sources=list({t.source_id for t in trusted_exact_tags}),
+                effective_trust=min_tag.trust_level,
+                spans=trusted_exact_spans,
+                lineage_history=[
+                    {
+                        "source_id": t.source_id,
+                        "source_type": t.source_type.value,
+                        "trust_level": t.trust_level.value,
+                        "origin": t.origin,
+                    }
+                    for t in trusted_exact_tags
+                ],
+            )
+
+        # Step 2: Trace composite or untrusted-origin arguments across all registered sources
+        contributing_tags: List[ProvenanceTag] = []
+        spans: List[TaintedSpan] = []
+        untrusted_only_tokens = arg_tokens - trusted_tokens
+
+        for ctx_name, ctx_data in contexts.items():
+            ctx_content = ctx_data["content"]
+            ctx_tag: ProvenanceTag = ctx_data["tag"]
+            ctx_tokens = ctx_data["tokens"]
+            if ctx_tag.source_type == SourceType.SYSTEM_POLICY:
+                continue
+            is_untrusted_ctx = ctx_tag.trust_level.rank < TrustLevel.INTERNAL_DATA.rank
+
+            # Boundary-aware exact match
+            if self._contains_exact_span(ctx_content.lower(), normalized_arg):
+                # Do not blame an untrusted context if 100% of tokens are already trusted
+                if not (is_untrusted_ctx and arg_tokens and not untrusted_only_tokens):
+                    contributing_tags.append(ctx_tag)
+                    spans.append(
+                        TaintedSpan(
+                            start_char=0,
+                            end_char=len(val_str),
+                            source_id=ctx_tag.source_id,
+                            trust_level=ctx_tag.trust_level,
+                            text_snippet=val_str[:120],
+                        )
+                    )
                 continue
 
             # Token overlap check for multi-word or compound arguments
-            arg_tokens = set(re.findall(r"\b[A-Za-z0-9_.@:/-]+\b", normalized_arg))
             if arg_tokens:
                 overlap = arg_tokens.intersection(ctx_tokens)
                 overlap_ratio = len(overlap) / len(arg_tokens)
                 if overlap_ratio >= 0.5 or (len(arg_tokens) >= 3 and len(overlap) >= 2):
+                    # For untrusted contexts, require that it actually introduced non-trusted tokens
+                    if is_untrusted_ctx and not overlap.intersection(untrusted_only_tokens):
+                        continue
                     contributing_tags.append(ctx_tag)
                     spans.append(
                         TaintedSpan(

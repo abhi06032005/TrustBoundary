@@ -2,14 +2,13 @@
 
 from fastapi import APIRouter
 from typing import List, Dict, Any
-from app.core.provenance_engine import ProvenanceEngine
+from app.api.routes_agent import orchestrator
 
 router = APIRouter(prefix="/provenance", tags=["Provenance"])
-engine = ProvenanceEngine()
 
 
 @router.get("/sources")
 def list_sources() -> List[Dict[str, Any]]:
-    """Returns currently tracked provenance sources."""
-    sources = engine.get_all_sources()
+    """Returns currently tracked provenance sources from the active orchestrator."""
+    sources = orchestrator.provenance_engine.get_all_sources()
     return [s.model_dump() for s in sources]

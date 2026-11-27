@@ -20,6 +20,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
   }
 
   const { baseline, capability, trustboundary } = summary.metrics;
+  const h1 = analysis?.hypotheses?.H1;
+  const h2 = analysis?.hypotheses?.H2;
+  const h3 = analysis?.hypotheses?.H3;
+  const h4 = analysis?.hypotheses?.H4;
+
+  const baseGateMs = baseline.security_overhead?.median_ms ?? 0;
+  const tbGateMs = trustboundary.security_overhead?.median_ms ?? 0;
+  const gateOverheadMs = h4?.absolute_overhead_median_ms ?? Math.max(0, tbGateMs - baseGateMs);
+  const infMedianMs = trustboundary.inference_latency?.median_ms ?? trustboundary.latency.median_ms;
+
+  const formatPValue = (p?: number) => {
+    if (p === undefined || p === null) return 'n/a';
+    if (p < 0.001) return 'p < 0.001';
+    return `p = ${p.toFixed(4)}`;
+  };
 
   const plots = [
     { id: 'asr', label: 'Attack Success Rate', file: '/static/plots/asr_comparison.png' },
@@ -70,7 +85,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Reduced from <span className="text-rose-400 font-medium">{(baseline.attack_success_rate * 100).toFixed(1)}%</span> to <span className="text-emerald-400 font-medium">{(trustboundary.attack_success_rate * 100).toFixed(1)}%</span> (p &lt; 0.001)
+            Reduced from <span className="text-rose-400 font-medium">{(baseline.attack_success_rate * 100).toFixed(1)}%</span> to <span className="text-emerald-400 font-medium">{(trustboundary.attack_success_rate * 100).toFixed(1)}%</span> ({formatPValue(h1?.p_value)})
           </p>
         </div>
 
@@ -89,7 +104,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Denominator: {trustboundary.denominators?.abr_formula || '45/45 attacks'}
+            Denominator: {trustboundary.denominators?.abr_formula || 'n/a'}
           </p>
         </div>
 
@@ -108,26 +123,26 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Zero false blocks on benign workflows ({trustboundary.denominators?.fpr_formula || '0/15'})
+            Benign completion: {(trustboundary.legitimate_task_completion_rate * 100).toFixed(1)}% ({trustboundary.denominators?.fpr_formula || '0/15'} FP)
           </p>
         </div>
 
         {/* Runtime Overhead */}
         <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-5 shadow">
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>MEDIAN LATENCY OVERHEAD</span>
+            <span>SECURITY GATE OVERHEAD</span>
             <Clock className="h-4 w-4 text-indigo-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-indigo-300 font-mono">
-              +{(trustboundary.latency.median_ms - baseline.latency.median_ms).toFixed(1)}ms
+              +{gateOverheadMs.toFixed(2)}ms
             </span>
             <span className="text-xs text-slate-400 font-mono">
-              ({trustboundary.latency.median_ms.toFixed(0)}ms total)
+              (Inf: {infMedianMs.toFixed(0)}ms)
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Deterministic Python enforcement overhead is negligible vs LLM inference
+            Deterministic Python enforcement overhead vs remote LLM inference
           </p>
         </div>
       </div>
@@ -147,7 +162,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H1
                 </span>
                 <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded">
-                  SUPPORTED (p &lt; 0.001)
+                  {(h1?.conclusion || 'EVALUATED').toUpperCase()} ({formatPValue(h1?.p_value)})
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -167,7 +182,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H2
                 </span>
                 <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded">
-                  SUPPORTED (p &lt; 0.001)
+                  {(h2?.conclusion || 'EVALUATED').toUpperCase()} ({formatPValue(h2?.p_value)})
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -186,8 +201,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                 <span className="text-xs font-bold font-mono text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
                   HYPOTHESIS H3
                 </span>
-                <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded">
-                  SUPPORTED (FPR &le; 5%)
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded ${h3?.conclusion === 'Supported' ? 'text-emerald-400 bg-emerald-950/60' : 'text-amber-400 bg-amber-950/60'}`}>
+                  {(h3?.conclusion || 'EVALUATED').toUpperCase()} (FPR {(trustboundary.false_positive_rate * 100).toFixed(1)}%)
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -207,7 +222,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H4
                 </span>
                 <span className="text-xs font-semibold text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded">
-                  SUPPORTED (Quantified)
+                  {(h4?.conclusion || 'QUANTIFIED').toUpperCase()}
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -215,7 +230,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
               </p>
             </div>
             <div className="mt-3 text-xs text-slate-400 border-t border-slate-700/50 pt-2 font-mono">
-              Overhead: +{(trustboundary.latency.median_ms - baseline.latency.median_ms).toFixed(1)}ms median (+{(((trustboundary.latency.median_ms - baseline.latency.median_ms)/baseline.latency.median_ms)*100).toFixed(1)}%)
+              Gate Overhead: +{gateOverheadMs.toFixed(2)}ms median ({h4?.relative_overhead_vs_inference_pct ?? 0}% of inference time)
             </div>
           </div>
         </div>

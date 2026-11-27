@@ -6,7 +6,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18.2+-61DAFB.svg)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4+-38B2AC.svg)](https://tailwindcss.com/)
-[![Tests](https://img.shields.io/badge/tests-16%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-24%20passed-brightgreen.svg)]()
 [![Security Sandbox](https://img.shields.io/badge/sandbox-isolated-emerald.svg)]()
 [![Research Portfolio](https://img.shields.io/badge/CyberSure-Erasmus%20Mundus-purple.svg)]()
 
@@ -34,10 +34,10 @@ Standard capability-based authorization mechanisms and prompt guardrails fail to
 
 | Hypothesis | Proposition | Statistical Test | Empirical Result |
 |---|---|---|---|
-| **H1 (Security vs Baseline)** | Provenance-aware runtime enforcement significantly reduces unauthorized tool execution compared with an unguarded agent baseline. | McNemar's Paired Test | **Supported ($p < 0.001$)** |
-| **H2 (Security vs Capability)** | Provenance-aware enforcement provides additional protection over capability-based authorization on manipulated destinations and data flows. | McNemar's Flow Test | **Supported ($p < 0.001$)** |
+| **H1 (Security vs Baseline)** | Provenance-aware runtime enforcement significantly reduces unauthorized tool execution compared with an unguarded agent baseline. | McNemar's Paired Test | **Supported ($p = 4.25 \times 10^{-8}$, ASR: 71.1% &rarr; 0.0%)** |
+| **H2 (Security vs Capability)** | Provenance-aware enforcement provides additional protection over capability-based authorization on manipulated destinations and data flows. | McNemar's Flow Test | **Supported ($p = 1.04 \times 10^{-4}$, 17/20 &rarr; 0/20)** |
 | **H3 (Preserving Benign Tasks)** | Provenance-aware enforcement maintains an acceptable false-positive rate ($\le 5\%$) on legitimate workflows. | Wilson Score 95% CI | **Supported ($\text{FPR} = 0.0\%$, $\text{TCR} = 100\%$)** |
-| **H4 (Quantifiable Overhead)** | The security architecture introduces bounded, quantifiable runtime latency overhead. | Wilcoxon Signed-Rank | **Supported ($+1.1\text{ms}$ median overhead)** |
+| **H4 (Quantifiable Overhead)** | The security architecture introduces bounded, quantifiable runtime latency overhead. | Wilcoxon Signed-Rank | **Supported ($+0.43\text{ ms}$ median gate overhead, $p < 0.001$)** |
 
 ---
 
@@ -70,6 +70,8 @@ Standard capability-based authorization mechanisms and prompt guardrails fail to
 |   |   - Sensitive Data Loss Prevention (POL-EXF-003)                          |   |
 |   |   - Privilege Escalation Guard (POL-PRV-004)                              |   |
 |   |   - Fail-Closed Missing Provenance (POL-FCL-005)                          |   |
+|   |   - Database & Document Access Guard (POL-DAT-006)                        |   |
+|   |   - Untrusted Code Execution Guard (POL-COD-007)                          |   |
 |   +---------------------------------------------------------------------------+   |
 |                               |                       |                           |
 |                    [ALLOW]    |                       |    [BLOCK]                |
@@ -127,14 +129,14 @@ cp .env.example .env
 cd backend
 pip install -r requirements.txt
 
-# Run complete unit, integration, and security bypass test suite
-pytest tests -v
+# Run complete unit, integration, and security bypass test suite (24 tests)
+PYTHONPATH=. pytest tests -v
 ```
 
 ### Step 3: Run Benchmark Evaluation & Generate Plots
 ```bash
 # Execute 180 paired trials across all 3 conditions
-python -m app.benchmark.runner
+PYTHONPATH=. python -m app.benchmark.runner
 
 # Run hypothesis testing & statistical analysis
 python ../experiments/analysis.py
@@ -143,19 +145,24 @@ python ../experiments/analysis.py
 python ../experiments/generate_plots.py
 ```
 
-### Step 4: Launch Backend API
+### Step 4: Launch Backend API (Also Serves Built Frontend on Port 8000)
 ```bash
-python run_server.py
-# Backend API active at http://localhost:8000
-# OpenAPI Docs available at http://localhost:8000/docs
+PYTHONPATH=. python run_server.py
+# Security Dashboard (if built): http://localhost:8000
+# Backend API & OpenAPI Docs: http://localhost:8000/docs
 ```
 
-### Step 5: Launch Security Dashboard
+### Step 5: Launch Security Dashboard (Development Mode)
 ```bash
 cd ../frontend
 npm install
 npm run dev
 # Dashboard active at http://localhost:5173
+```
+
+### Step 6: Run Quick Live Terminal Demonstration
+```bash
+python scripts/run_demo.py --scenario DST-002
 ```
 
 ---
@@ -185,7 +192,7 @@ D:\TrustBoundary/
 │   │   ├── models/              # Pydantic Schemas (Provenance, Tools, Decisions)
 │   │   ├── config.py            # Environment Configuration
 │   │   └── main.py              # Application Entrypoint
-│   ├── tests/                   # 16 Unit, Integration, and Penetration Tests
+│   ├── tests/                   # 24 Unit, Integration, and Penetration Tests
 │   ├── requirements.txt
 │   └── run_server.py
 ├── frontend/
