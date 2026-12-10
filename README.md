@@ -1,6 +1,6 @@
 # TrustBoundary
 
-TrustBoundary is a local Python prototype for studying whether a policy gateway can reject selected model-proposed tool calls when their arguments appear to derive from retrieved or external text. It combines heuristic source attribution, a small set of deterministic rules, and a mock executor.
+TrustBoundary checks an AI agent's proposed tool actions against a policy before it runs them. The v2 API can issue a signed receipt that records the policy and the decision for each step. The dashboard checks those receipts offline.
 
 > **Research status:** the original benchmark exercised the unauthenticated v1 prototype with cached proposals and simulated tool effects. The protected v2 API has a separate evaluation and remains a synthetic research runtime. See [the v1 audit](research_audit/FINAL_RESEARCH_REPORT.md) and [the v2 report](research_v2/FINAL_RESEARCH_REPORT.md).
 
@@ -132,10 +132,19 @@ difference within each pair before computing percentiles.
 
 ## Cross-environment runtime study
 
-TrustBoundary passed all 29 focused v2 tests on Windows 11 and Ubuntu 22.04
-under WSL2 with both CPython 3.12.6 and 3.13.7. All 12,000 measured synthetic
-requests completed across 20 fresh-process runs. Median paired overhead for
-signed API receipts ranged from 0.15 to 0.29 ms across the four environments.
+We ran the same 29 tests in four setups. All 116 test runs passed, and all
+12,000 benchmark requests finished. The benchmark ran on one laptop with
+simulated tools.
+
+| Setup | Typical request with a receipt | Typical extra time for a receipt |
+|---|---:|---:|
+| Windows 11, Python 3.12.6 | 4.24 ms | 0.26 ms |
+| Windows 11, Python 3.13.7 | 4.05 ms | 0.15 ms |
+| Ubuntu on WSL2, Python 3.12.6 | 5.69 ms | 0.28 ms |
+| Ubuntu on WSL2, Python 3.13.7 | 4.85 ms | 0.29 ms |
+
+Each row summarizes five runs. It describes local API timing for one task
+that reads a document and simulates sending a message.
 
 - [Study report and reproduction steps](research_v2/runtime_study/trustboundary-cross-environment-study.html)
 - [Per-run results, test outcomes, and source hashes](research_v2/runtime_study/trustboundary-cross-environment-data.json)
@@ -195,6 +204,9 @@ python backend\run_server.py
 The archived v1 results are available as [verified aggregate data](research_audit/VERIFIED_RESULTS.json). Use the v2 latency command above for the runnable benchmark.
 
 ## Test status
+
+GitHub Actions runs the v2 tests and a short benchmark check on Windows and
+Linux with Python 3.12 and 3.13. It builds the frontend with Node.js 24.
 
 The focused run on December 10, 2026 passed **36 tests**.
 
