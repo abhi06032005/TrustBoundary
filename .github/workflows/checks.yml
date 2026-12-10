@@ -31,6 +31,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r ../research_v2/runtime_study/trustboundary-study-requirements.txt
       - run: python -m pytest -q tests/test_v2_policy_profile.py tests/test_v2_receipts.py tests/test_v2_api_integration.py
+      - run: python -m app.v2.demo
       - run: python -m app.benchmark.v2_latency --requests-per-mode 2 --warmup 0
 
   frontend:

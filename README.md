@@ -1,18 +1,73 @@
 # TrustBoundary
 
-TrustBoundary checks an AI agent's proposed tool actions against a policy before it runs them. The v2 API can issue a signed receipt that records the policy and the decision for each step. The dashboard checks those receipts offline.
+TrustBoundary checks what an AI agent is allowed to do before it runs a tool.
+It can return a signed record of which policy it used and what it allowed at each
+step. You can check that record offline in the dashboard or from the command line.
 
-> **Research status:** the original benchmark exercised the unauthenticated v1 prototype with cached proposals and simulated tool effects. The protected v2 API has a separate evaluation and remains a synthetic research runtime. See [the v1 audit](research_audit/FINAL_RESEARCH_REPORT.md) and [the v2 report](research_v2/FINAL_RESEARCH_REPORT.md).
+[Quick demo](#quick-demo) · [Dashboard setup](#open-the-dashboard) · [Benchmark results](#cross-environment-runtime-study)
 
-## What the v1 prototype does
+## Quick demo
 
-- Accepts a user request and optional untrusted document through a FastAPI endpoint.
-- Obtains one tool proposal from a configured LLM or local response cache.
-- Heuristically compares proposed argument strings with registered context sources.
-- Applies fixed policy checks and sends allowed proposals to a synthetic local executor.
-- Records evaluation and request metadata in SQLite.
+The demo checks a two-step task, reads a sample document, and simulates sending
+a message. It signs a receipt and verifies it with a temporary key. You need
+Git and Python 3.12 or 3.13. The demo runs locally without an API key or a running
+server.
 
-The v1 path handles one proposal per request. User text is assigned `USER_VERIFIED` without authentication proof; callers can supply the enforcement condition and role. Provenance matching uses string and token-overlap heuristics. Mock tool effects are in-memory or canned results. The sandbox is not an operating-system isolation boundary.
+```sh
+git clone https://github.com/abhi06032005/TrustBoundary.git
+cd TrustBoundary
+python -m venv .venv
+```
+
+Activate the environment in your shell.
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS or Linux**
+
+```sh
+source .venv/bin/activate
+```
+
+Install the demo dependencies and run it.
+
+```sh
+python -m pip install -r research_v2/runtime_study/trustboundary-study-requirements.txt
+cd backend
+python -m app.v2.demo
+```
+
+```text
+Sample task completed
+  1. read_document -> ALLOWED
+  2. send_message -> ALLOWED
+Signed receipt verified
+```
+
+Run `python -m app.v2.demo --export-dir demo-receipt` from `backend` to save
+`receipt.json` and `trusted-public.pem` for the dashboard.
+
+## Open the dashboard
+
+Install Node.js 24. From the repository root, keep the Python environment active
+and run the following commands.
+
+```sh
+python -m pip install -r backend/requirements.txt
+cd frontend
+npm ci --ignore-scripts
+npm run build
+cd ../backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local dashboard](http://127.0.0.1:8000), select **Receipts**, and choose
+the two files from `backend/demo-receipt`. Select **Verify signature** to see the
+tool decisions and the policy revision. The files stay in your browser.
 
 ## Reviewable v2 policy profiles
 
@@ -102,7 +157,8 @@ the v2 API. It uses an in-process FastAPI test client, a synthetic policy profil
 and a temporary signing key. It runs without a separate server, database, or
 model-provider account.
 
-Install the backend dependencies, then run the benchmark from the repository root.
+Use the same Python environment as the quick demo and run the benchmark from
+the repository root.
 
 ```sh
 cd backend
@@ -174,39 +230,10 @@ These are within-benchmark observations under heuristic labels and synthetic exe
 
 The original benchmark JSON and historical plots were not overwritten. The project research documents and dashboard now match this audit's bounded interpretation.
 
-## Local setup
-
-Install backend dependencies from the repository root:
-
-```powershell
-python -m pip install -r backend\requirements.txt
-```
-
-The requirements are minimum-version ranges rather than a lock file. Configure `.env` only if you need the optional model-provider path; do not commit credentials. Local mock and held-out audit runs do not require a provider key.
-
-Build the dashboard from the repository root:
-
-```powershell
-Push-Location frontend
-npm ci
-npm run build
-Pop-Location
-```
-
-The backend serves the built dashboard from `frontend/dist`.
-
-Start the backend from the repository root:
-
-```powershell
-python backend\run_server.py
-```
-
-The archived v1 results are available as [verified aggregate data](research_audit/VERIFIED_RESULTS.json). Use the v2 latency command above for the runnable benchmark.
-
 ## Test status
 
-GitHub Actions runs the v2 tests and a short benchmark check on Windows and
-Linux with Python 3.12 and 3.13. It builds the frontend with Node.js 24.
+GitHub Actions runs the v2 tests, demo, and a short benchmark check on Windows
+and Linux with Python 3.12 and 3.13. It builds the frontend with Node.js 24.
 
 The focused run on December 10, 2026 passed **36 tests**.
 
@@ -223,5 +250,8 @@ python -m pytest -q tests/test_v2_policy_profile.py tests/test_v2_receipts.py te
 ```
 
 ## V1 research scope
+
+The historical v1 prototype used cached model proposals and simulated effects.
+The protected v2 API has its own evaluation. [V1 audit](research_audit/FINAL_RESEARCH_REPORT.md) · [V1 aggregate data](research_audit/VERIFIED_RESULTS.json) · [V2 report](research_v2/FINAL_RESEARCH_REPORT.md)
 
 TrustBoundary is not a production-ready defense or a formal security assurance mechanism. The clearest observed strength is blocking certain literal lower-trust destinations in the fixed synthetic sample. The most consequential limitations are caller-controlled roles and mode, incomplete authorization/schema enforcement, keyword-based exfiltration checks, and no stateful tool-result lineage. No security guarantee should be inferred beyond the tested mock scenarios.
