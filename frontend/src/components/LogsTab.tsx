@@ -37,10 +37,10 @@ export const LogsTab: React.FC = () => {
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Database className="h-5 w-5 text-emerald-400" />
-              Cryptographic Audit & Evaluation Logs
+              SQLite Request and Evaluation Logs
             </h2>
             <p className="text-sm text-slate-400 mt-1">
-              Real-time audit records stored in SQLite database. Total records logged: <span className="text-emerald-400 font-mono font-bold">{total}</span>.
+              Local mutable SQLite rows; no signed append-only integrity chain. Total records shown: <span className="text-emerald-400 font-mono font-bold">{total}</span>.
             </p>
           </div>
 

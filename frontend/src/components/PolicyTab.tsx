@@ -18,12 +18,10 @@ export const PolicyTab: React.FC = () => {
       <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <Shield className="h-5 w-5 text-emerald-400" />
-          Deterministic Security Policies Engine (Version 1.0.0)
+          Prototype Policy Rules (Limited Coverage)
         </h2>
         <p className="text-sm text-slate-400 mt-1 max-w-4xl">
-          TrustBoundary enforces versioned, deterministic Python policies at runtime. The language model proposes actions,
-          but the authorization gateway validates every tool invocation against mathematical provenance constraints
-          before allowing sandboxed execution.
+          The gateway checks selected tool arguments before mock execution. It does not authenticate the caller, validate every schema, or enforce every declared capability; the executor is not an OS sandbox.
         </p>
       </div>
 

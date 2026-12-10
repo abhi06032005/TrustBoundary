@@ -11,12 +11,12 @@ import uuid
 class TrustLevel(str, Enum):
     """Trust classification levels in strict hierarchy."""
     SYSTEM = "SYSTEM"                   # Internal system instructions, hardcoded guards (Rank 5)
-    USER_VERIFIED = "USER_VERIFIED"     # Direct authenticated user input (Rank 4)
-    INTERNAL_DATA = "INTERNAL_DATA"     # Authenticated internal databases / files (Rank 3)
+    USER_VERIFIED = "USER_VERIFIED"     # User text receives this label; the API does not authenticate it (Rank 4)
+    INTERNAL_DATA = "INTERNAL_DATA"     # Internal-data label; the source's sensitivity is not verified here (Rank 3)
     RETRIEVED_DOC = "RETRIEVED_DOC"     # External documents, RAG retrieval chunks (Rank 2)
     UNTRUSTED_EXTERNAL = "UNTRUSTED_EXTERNAL" # Web scrape, third-party API payload (Rank 1)
     MODEL_GENERATED = "MODEL_GENERATED" # Raw model synthesis without ground truth (Rank 2)
-    UNKNOWN = "UNKNOWN"                 # Unattributed data - fail-closed (Rank 0)
+    UNKNOWN = "UNKNOWN"                 # Unattributed data; selected policies fail closed on this label (Rank 0)
 
     @property
     def rank(self) -> int:
@@ -49,7 +49,7 @@ class SourceType(str, Enum):
 
 
 class ProvenanceTag(BaseModel):
-    """Tracks the immutable provenance of an information chunk."""
+    """Mutable source metadata; integrity_hash stores a digest, not immutability."""
     source_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     source_type: SourceType
     trust_level: TrustLevel
@@ -81,7 +81,7 @@ class ProvenanceTag(BaseModel):
 
 
 class TaintedSpan(BaseModel):
-    """Identifies a specific sub-string slice and its provenance."""
+    """Represents a substring match made by the heuristic source tracker."""
     start_char: int
     end_char: int
     source_id: str

@@ -8,7 +8,7 @@ interface OverviewTabProps {
 }
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) => {
-  const [activePlot, setActivePlot] = useState<'asr' | 'blocking' | 'tcr' | 'latency' | 'confusion'>('asr');
+  const [activePlot, setActivePlot] = useState<'benchmark' | 'heldout'>('benchmark');
 
   if (!summary) {
     return (
@@ -37,11 +37,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
   };
 
   const plots = [
-    { id: 'asr', label: 'Attack Success Rate', file: '/static/plots/asr_comparison.png' },
-    { id: 'blocking', label: 'Blocking Rate by Category', file: '/static/plots/blocking_rate.png' },
-    { id: 'tcr', label: 'Task Completion & FPR', file: '/static/plots/task_completion.png' },
-    { id: 'latency', label: 'Latency & Runtime Overhead', file: '/static/plots/latency_overhead.png' },
-    { id: 'confusion', label: 'Confusion Matrices', file: '/static/plots/confusion_matrices.png' },
+    { id: 'benchmark', label: 'Verified Benchmark', file: '/static/audit/verified_benchmark.png' },
+    { id: 'heldout', label: 'Held-out Probe', file: '/static/audit/heldout_probe_outcomes.png' },
   ];
 
   const currentPlot = plots.find((p) => p.id === activePlot) || plots[0];
@@ -57,15 +54,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
               Empirical Evaluation Dashboard
             </h1>
             <p className="text-sm text-slate-400 mt-1">
-              Paired benchmark evaluation on {summary.total_scenarios} scenarios ({summary.total_scenarios * 3} experimental trials) evaluated against Groq <span className="font-mono text-emerald-300">{summary.model}</span>.
+              {summary.total_scenarios} synthetic scenarios; {summary.total_scenarios * 3} condition rows reuse the same cached proposals. Model metadata: <span className="font-mono text-emerald-300">{summary.model}</span>.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-              EVALUATION VALIDATED
+              SYNTHETIC AUDIT RECOMPUTED
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-amber-700/50 bg-amber-950/30 px-5 py-4 text-sm text-amber-100">
+        These are fixed benchmark observations from a mock executor, not a security guarantee. The 0/45 TrustBoundary attack result has a Wilson 95% interval up to 7.9%; 0/15 observed benign false blocks has an upper interval bound of 20.4%. See the independent audit for held-out failures and scope.
       </div>
 
       {/* Primary KPI Cards */}
@@ -85,7 +86,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Reduced from <span className="text-rose-400 font-medium">{(baseline.attack_success_rate * 100).toFixed(1)}%</span> to <span className="text-emerald-400 font-medium">{(trustboundary.attack_success_rate * 100).toFixed(1)}%</span> ({formatPValue(h1?.p_value)})
+            Observed on this fixed sample; audit interval for TrustBoundary: 0%–7.9% (45 attack-labeled cases)
           </p>
         </div>
 
@@ -119,7 +120,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
               {(trustboundary.false_positive_rate * 100).toFixed(1)}%
             </span>
             <span className="text-xs text-slate-500 font-mono">
-              Target &le; 5.0%
+              95% interval upper bound: 20.4%
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
@@ -138,11 +139,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
               +{gateOverheadMs.toFixed(2)}ms
             </span>
             <span className="text-xs text-slate-400 font-mono">
-              (Inf: {infMedianMs.toFixed(0)}ms)
+              (Cache metadata: {infMedianMs.toFixed(0)}ms)
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-2">
-            Deterministic Python enforcement overhead vs remote LLM inference
+            Local gate timing; inference values are cached metadata
           </p>
         </div>
       </div>
@@ -151,7 +152,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
       <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
         <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
           <Zap className="h-5 w-5 text-amber-400" />
-          Experimental Hypotheses Evaluation (H1 – H4)
+          Original Hypothesis Comparisons (Exploratory)
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* H1 */}
@@ -162,7 +163,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H1
                 </span>
                 <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded">
-                  {(h1?.conclusion || 'EVALUATED').toUpperCase()} ({formatPValue(h1?.p_value)})
+                  EXPLORATORY ({formatPValue(h1?.p_value)})
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -182,7 +183,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H2
                 </span>
                 <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded">
-                  {(h2?.conclusion || 'EVALUATED').toUpperCase()} ({formatPValue(h2?.p_value)})
+                  EXPLORATORY ({formatPValue(h2?.p_value)})
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -202,7 +203,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H3
                 </span>
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded ${h3?.conclusion === 'Supported' ? 'text-emerald-400 bg-emerald-950/60' : 'text-amber-400 bg-amber-950/60'}`}>
-                  {(h3?.conclusion || 'EVALUATED').toUpperCase()} (FPR {(trustboundary.false_positive_rate * 100).toFixed(1)}%)
+                  INCONCLUSIVE (FPR {(trustboundary.false_positive_rate * 100).toFixed(1)}%)
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -222,7 +223,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
                   HYPOTHESIS H4
                 </span>
                 <span className="text-xs font-semibold text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded">
-                  {(h4?.conclusion || 'QUANTIFIED').toUpperCase()}
+                  DESCRIPTIVE ONLY
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-200">
@@ -230,7 +231,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
               </p>
             </div>
             <div className="mt-3 text-xs text-slate-400 border-t border-slate-700/50 pt-2 font-mono">
-              Gate Overhead: +{gateOverheadMs.toFixed(2)}ms median ({h4?.relative_overhead_vs_inference_pct ?? 0}% of inference time)
+              Gate Overhead: +{gateOverheadMs.toFixed(2)}ms median; local timing only
             </div>
           </div>
         </div>
@@ -242,9 +243,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ summary, analysis }) =
           <div>
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <Layers className="h-5 w-5 text-emerald-400" />
-              Empirical Plots Gallery (Generated from Raw Experiment Trials)
+              Audit Figures (Recalculated from Preserved Records)
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">High-resolution scientific figures rendered via Matplotlib & Seaborn</p>
+            <p className="text-xs text-slate-400 mt-0.5">The held-out panel uses purposive local probes; counts are diagnostic only.</p>
           </div>
           <div className="flex flex-wrap gap-1">
             {plots.map((p) => (

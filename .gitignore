@@ -35,8 +35,13 @@ trustboundary.db
 
 # Testing & Coverage
 .pytest_cache/
+backend/.hypothesis/
 .coverage
 htmlcov/
 
 # Experiments outputs (keep processed & plots, ignore giant raw caches if needed)
 experiments/cache/
+
+# Local pinned research tooling and TLC state metadata
+.tools/
+research_v2/formal/results/states-*/

@@ -1,0 +1,1871 @@
+{
+  "study_started_plan": {
+    "purpose": "Check focused v2 behavior and measure latency for one reproducible authorized workload across four local runtime environments",
+    "environments": [
+      "windows-312",
+      "wsl-312",
+      "windows-313",
+      "wsl-313"
+    ],
+    "python_versions": [
+      "3.12.6",
+      "3.13.7"
+    ],
+    "tests_per_environment": 29,
+    "repetitions_per_environment": 5,
+    "requests_per_mode": 300,
+    "warmup_pairs": 40,
+    "test_scope": [
+      "tests/test_v2_policy_profile.py",
+      "tests/test_v2_receipts.py",
+      "tests/test_v2_api_integration.py"
+    ],
+    "timing_design": "Fresh processes, sequential execution, rotated environment order, alternating signed/unsigned request order",
+    "summary_design": "Median and range across run-level percentiles, with per-pair signed-minus-unsigned overhead computed before percentiles"
+  },
+  "hardware": {
+    "host_cpu": "AMD Ryzen 5 5500U",
+    "physical_cores": 6,
+    "logical_processors": 12,
+    "host_os": "Windows 11 build 26300"
+  },
+  "repository_head_at_snapshot": "0dd2e81e355614b3018c3fa36e38661fa473cf49",
+  "source_files_sha256": [
+    {
+      "path": "app/benchmark/v2_latency.py",
+      "sha256": "5940a60b4c66bc98ecfe08ac84189928957216874ddb0f0905bb2b19ecccfbea"
+    },
+    {
+      "path": "app/v2/__init__.py",
+      "sha256": "94220c1b6de5a3e5501227ee5a44d50ac8c319f0f5d841d2f17416a2641e89d4"
+    },
+    {
+      "path": "app/v2/api.py",
+      "sha256": "53294f0fa509c618fa9256853d9d6c04ccfbdd3dc2648f0366a04de241181a10"
+    },
+    {
+      "path": "app/v2/auth.py",
+      "sha256": "e52c251d033452026dc4af77978537b9e08a483bed326a2b2d5f7e9e66edcf70"
+    },
+    {
+      "path": "app/v2/models.py",
+      "sha256": "06b7f679c2209d278b7922bbf1905b484d0d6697dcd046f7023089d3feb5b5d7"
+    },
+    {
+      "path": "app/v2/policy_profile.py",
+      "sha256": "9307802379f51195e3c6201ca756a71f457fd0b57e186a709a9d0c6cf63aed57"
+    },
+    {
+      "path": "app/v2/policy.py",
+      "sha256": "8e0a050ff727a61d6cee13f25e7e840ce759a60b43a6640bf7e12c31f5b3cd81"
+    },
+    {
+      "path": "app/v2/receipts.py",
+      "sha256": "b8781da6d3ccb52ef07d8c582e77772504e1adbbd82dbc3ce068c5ebd39805ff"
+    },
+    {
+      "path": "app/v2/runtime.py",
+      "sha256": "ba92235abbf269852b808fa64b68fe4bf9091e4fddd20a38d73895791077dbf1"
+    },
+    {
+      "path": "tests/test_v2_api_integration.py",
+      "sha256": "01157eaf289d5751ec61e210022e9cea3b0bc9ebda4848d40d591745df787f57"
+    },
+    {
+      "path": "tests/test_v2_policy_profile.py",
+      "sha256": "984fb61b41a4c4bb6cea2aede37f7a38737d9ef7c84a4f39416d700013e17632"
+    },
+    {
+      "path": "tests/test_v2_receipts.py",
+      "sha256": "07dbe3ae27af06f8a66af2f248726acadc132d2ad897ecc361c37c63b15b3591"
+    }
+  ],
+  "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+  "shared_package_versions_verified": 23,
+  "dependency_lock": [
+    "annotated-doc==0.0.7",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "certifi==2026.11.20",
+    "cffi==2.1.1 ; platform_python_implementation != 'PyPy'",
+    "colorama==0.4.6 ; sys_platform == 'win32'",
+    "cryptography==51.0.1",
+    "fastapi==0.166.0",
+    "h11==0.16.0",
+    "httpcore==1.0.9",
+    "httpx==0.29.0",
+    "idna==3.21",
+    "iniconfig==2.3.1",
+    "opentelemetry-api==1.46.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'",
+    "pydantic==2.14.4",
+    "pydantic-core==2.50.5",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "starlette==1.10.0",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.5"
+  ],
+  "environments": {
+    "windows-312": {
+      "label": "Windows 11 \u00b7 CPython 3.12.6",
+      "metadata": {
+        "operating_system": "Windows-11-10.0.26300-SP0",
+        "distribution": null,
+        "architecture": "AMD64",
+        "logical_cpu_count": 12,
+        "python_version": "3.12.6",
+        "python_build": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+        "free_threaded_build": false,
+        "python_openssl": "OpenSSL 3.0.15 3 Sep 2024",
+        "cryptography_openssl": "OpenSSL 4.1.1 1 Dec 2026",
+        "packages": {
+          "Pygments": "2.21.0",
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "colorama": "0.4.6",
+          "cryptography": "51.0.1",
+          "fastapi": "0.166.0",
+          "h11": "0.16.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.29.0",
+          "idna": "3.21",
+          "iniconfig": "2.3.1",
+          "opentelemetry-api": "1.46.1",
+          "packaging": "26.4",
+          "pluggy": "1.7.0",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic_core": "2.50.5",
+          "pytest": "9.2.0",
+          "starlette": "1.10.0",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0"
+        },
+        "test_exit_code": 0,
+        "test_counts": {
+          "passed": 29,
+          "failure": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "test_cases": [
+          {
+            "name": "tests.test_v2_policy_profile::test_restrictions_narrow_grants_and_keep_the_base_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_principals_disables_a_task",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_runtime_catalog_keeps_zero_tasks",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_runtime_requires_issuer_to_share_the_fingerprinted_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[unlisted-task-restriction0-Unknown task]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction1-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction2-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction3-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction4-valid integer]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction5-Extra inputs]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_duplicate_profile_keys_are_rejected",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_fingerprint_depends_on_effective_rules",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_preview_reports_effective_revision_and_changes",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_api_returns_signed_decisions_without_raw_run_data",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[decision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[order]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[missing_step]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[revision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_verification_requires_the_trusted_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_cli_verifies_exported_json_with_a_public_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_receipts_are_opt_in",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_signing_configuration_returns_no_unsigned_result",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_v1_receipt_still_verifies",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_deployed_profile_changes_behavior_and_signed_revision",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_loaded_profile_stays_stable_until_runtime_is_rebuilt",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_profile_prevents_runtime_initialization",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[True]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[False]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_api_integration::test_v2_endpoint_auth_schema_and_protected_execution",
+            "outcome": "passed"
+          }
+        ],
+        "warnings": [
+          "StarletteDeprecationWarning"
+        ]
+      },
+      "benchmarks": [
+        {
+          "repetition": 1,
+          "measured_at_utc": "2026-12-10T15:18:32.626477+00:00",
+          "python": "3.12.6",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 3.9914,
+              "p95_ms": 5.22835,
+              "p99_ms": 6.08592
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.0645,
+              "p95_ms": 5.44381,
+              "p99_ms": 5.90701
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.1213,
+            "p95_ms": 1.27578,
+            "p99_ms": 1.71563
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1297,
+            "p95_ms": 0.14263,
+            "p99_ms": 0.16655
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 2,
+          "measured_at_utc": "2026-12-10T15:19:07.462978+00:00",
+          "python": "3.12.6",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.0267,
+              "p95_ms": 5.37015,
+              "p99_ms": 5.71361
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.1296,
+              "p95_ms": 5.6032,
+              "p99_ms": 7.37775
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.1409,
+            "p95_ms": 1.37613,
+            "p99_ms": 2.23095
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1295,
+            "p95_ms": 0.14331,
+            "p99_ms": 0.17165
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 3,
+          "measured_at_utc": "2026-12-10T15:19:21.805821+00:00",
+          "python": "3.12.6",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.0687,
+              "p95_ms": 4.98681,
+              "p99_ms": 5.4252
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.27465,
+              "p95_ms": 5.57251,
+              "p99_ms": 5.94949
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.26955,
+            "p95_ms": 1.55626,
+            "p99_ms": 2.15204
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1299,
+            "p95_ms": 0.13952,
+            "p99_ms": 0.17965
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 4,
+          "measured_at_utc": "2026-12-10T15:19:37.137753+00:00",
+          "python": "3.12.6",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 3.96275,
+              "p95_ms": 4.92018,
+              "p99_ms": 5.77371
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.23635,
+              "p95_ms": 5.46852,
+              "p99_ms": 6.26571
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.25955,
+            "p95_ms": 1.40862,
+            "p99_ms": 1.77861
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1306,
+            "p95_ms": 0.16844,
+            "p99_ms": 0.30375
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 5,
+          "measured_at_utc": "2026-12-10T15:19:52.065725+00:00",
+          "python": "3.12.6",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.26855,
+              "p95_ms": 5.82735,
+              "p99_ms": 8.76153
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.594,
+              "p95_ms": 6.13156,
+              "p99_ms": 8.41132
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.29085,
+            "p95_ms": 1.7341,
+            "p99_ms": 2.41164
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1299,
+            "p95_ms": 0.13841,
+            "p99_ms": 0.18345
+          },
+          "receipt_size_bytes": 727
+        }
+      ],
+      "summary_ms": {
+        "unsigned": {
+          "median_ms": {
+            "median": 4.0267,
+            "min": 3.96275,
+            "max": 4.26855
+          },
+          "p95_ms": {
+            "median": 5.22835,
+            "min": 4.92018,
+            "max": 5.82735
+          },
+          "p99_ms": {
+            "median": 5.77371,
+            "min": 5.4252,
+            "max": 8.76153
+          }
+        },
+        "signed": {
+          "median_ms": {
+            "median": 4.23635,
+            "min": 4.0645,
+            "max": 4.594
+          },
+          "p95_ms": {
+            "median": 5.57251,
+            "min": 5.44381,
+            "max": 6.13156
+          },
+          "p99_ms": {
+            "median": 6.26571,
+            "min": 5.90701,
+            "max": 8.41132
+          }
+        },
+        "paired_overhead": {
+          "median_ms": {
+            "median": 0.25955,
+            "min": 0.1213,
+            "max": 0.29085
+          },
+          "p95_ms": {
+            "median": 1.40862,
+            "min": 1.27578,
+            "max": 1.7341
+          },
+          "p99_ms": {
+            "median": 2.15204,
+            "min": 1.71563,
+            "max": 2.41164
+          }
+        },
+        "verification": {
+          "median_ms": {
+            "median": 0.1299,
+            "min": 0.1295,
+            "max": 0.1306
+          },
+          "p95_ms": {
+            "median": 0.14263,
+            "min": 0.13841,
+            "max": 0.16844
+          },
+          "p99_ms": {
+            "median": 0.17965,
+            "min": 0.16655,
+            "max": 0.30375
+          }
+        }
+      }
+    },
+    "windows-313": {
+      "label": "Windows 11 \u00b7 CPython 3.13.7",
+      "metadata": {
+        "operating_system": "Windows-11-10.0.26300-SP0",
+        "distribution": null,
+        "architecture": "AMD64",
+        "logical_cpu_count": 12,
+        "python_version": "3.13.7",
+        "python_build": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+        "free_threaded_build": false,
+        "python_openssl": "OpenSSL 3.0.16 11 Feb 2025",
+        "cryptography_openssl": "OpenSSL 4.1.1 1 Dec 2026",
+        "packages": {
+          "Pygments": "2.21.0",
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "colorama": "0.4.6",
+          "cryptography": "51.0.1",
+          "fastapi": "0.166.0",
+          "h11": "0.16.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.29.0",
+          "idna": "3.21",
+          "iniconfig": "2.3.1",
+          "opentelemetry-api": "1.46.1",
+          "packaging": "26.4",
+          "pluggy": "1.7.0",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic_core": "2.50.5",
+          "pytest": "9.2.0",
+          "starlette": "1.10.0",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0"
+        },
+        "test_exit_code": 0,
+        "test_counts": {
+          "passed": 29,
+          "failure": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "test_cases": [
+          {
+            "name": "tests.test_v2_policy_profile::test_restrictions_narrow_grants_and_keep_the_base_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_principals_disables_a_task",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_runtime_catalog_keeps_zero_tasks",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_runtime_requires_issuer_to_share_the_fingerprinted_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[unlisted-task-restriction0-Unknown task]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction1-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction2-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction3-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction4-valid integer]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction5-Extra inputs]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_duplicate_profile_keys_are_rejected",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_fingerprint_depends_on_effective_rules",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_preview_reports_effective_revision_and_changes",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_api_returns_signed_decisions_without_raw_run_data",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[decision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[order]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[missing_step]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[revision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_verification_requires_the_trusted_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_cli_verifies_exported_json_with_a_public_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_receipts_are_opt_in",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_signing_configuration_returns_no_unsigned_result",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_v1_receipt_still_verifies",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_deployed_profile_changes_behavior_and_signed_revision",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_loaded_profile_stays_stable_until_runtime_is_rebuilt",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_profile_prevents_runtime_initialization",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[True]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[False]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_api_integration::test_v2_endpoint_auth_schema_and_protected_execution",
+            "outcome": "passed"
+          }
+        ],
+        "warnings": [
+          "StarletteDeprecationWarning"
+        ]
+      },
+      "benchmarks": [
+        {
+          "repetition": 1,
+          "measured_at_utc": "2026-12-10T15:18:42.588398+00:00",
+          "python": "3.13.7",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 3.6917,
+              "p95_ms": 4.82494,
+              "p99_ms": 5.5575
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 3.7081,
+              "p95_ms": 4.86587,
+              "p99_ms": 5.5382
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.00785,
+            "p95_ms": 1.13945,
+            "p99_ms": 1.56703
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1312,
+            "p95_ms": 0.13851,
+            "p99_ms": 0.18129
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 2,
+          "measured_at_utc": "2026-12-10T15:18:58.015286+00:00",
+          "python": "3.13.7",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 3.9619,
+              "p95_ms": 4.96179,
+              "p99_ms": 5.25555
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.0467,
+              "p95_ms": 5.23879,
+              "p99_ms": 5.79
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.14925,
+            "p95_ms": 1.39287,
+            "p99_ms": 1.96482
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1316,
+            "p95_ms": 0.15199,
+            "p99_ms": 0.22633
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 3,
+          "measured_at_utc": "2026-12-10T15:19:12.035891+00:00",
+          "python": "3.13.7",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.12835,
+              "p95_ms": 4.98759,
+              "p99_ms": 5.5528
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.24995,
+              "p95_ms": 5.59227,
+              "p99_ms": 5.9406
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.18905,
+            "p95_ms": 1.52067,
+            "p99_ms": 1.8454
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1313,
+            "p95_ms": 0.14455,
+            "p99_ms": 0.17278
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 4,
+          "measured_at_utc": "2026-12-10T15:19:47.364749+00:00",
+          "python": "3.13.7",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.31295,
+              "p95_ms": 5.29786,
+              "p99_ms": 5.80654
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.55225,
+              "p95_ms": 5.9451,
+              "p99_ms": 6.60933
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.2077,
+            "p95_ms": 1.64458,
+            "p99_ms": 2.51431
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.132,
+            "p95_ms": 0.14817,
+            "p99_ms": 0.1736
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 5,
+          "measured_at_utc": "2026-12-10T15:20:01.826455+00:00",
+          "python": "3.13.7",
+          "system": "Windows AMD64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 3.69465,
+              "p95_ms": 4.73397,
+              "p99_ms": 5.67673
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 3.7195,
+              "p95_ms": 5.04157,
+              "p99_ms": 5.57636
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.0699,
+            "p95_ms": 1.20956,
+            "p99_ms": 1.7328
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.1314,
+            "p95_ms": 0.22197,
+            "p99_ms": 0.24339
+          },
+          "receipt_size_bytes": 727
+        }
+      ],
+      "summary_ms": {
+        "unsigned": {
+          "median_ms": {
+            "median": 3.9619,
+            "min": 3.6917,
+            "max": 4.31295
+          },
+          "p95_ms": {
+            "median": 4.96179,
+            "min": 4.73397,
+            "max": 5.29786
+          },
+          "p99_ms": {
+            "median": 5.5575,
+            "min": 5.25555,
+            "max": 5.80654
+          }
+        },
+        "signed": {
+          "median_ms": {
+            "median": 4.0467,
+            "min": 3.7081,
+            "max": 4.55225
+          },
+          "p95_ms": {
+            "median": 5.23879,
+            "min": 4.86587,
+            "max": 5.9451
+          },
+          "p99_ms": {
+            "median": 5.79,
+            "min": 5.5382,
+            "max": 6.60933
+          }
+        },
+        "paired_overhead": {
+          "median_ms": {
+            "median": 0.14925,
+            "min": 0.00785,
+            "max": 0.2077
+          },
+          "p95_ms": {
+            "median": 1.39287,
+            "min": 1.13945,
+            "max": 1.64458
+          },
+          "p99_ms": {
+            "median": 1.8454,
+            "min": 1.56703,
+            "max": 2.51431
+          }
+        },
+        "verification": {
+          "median_ms": {
+            "median": 0.1314,
+            "min": 0.1312,
+            "max": 0.132
+          },
+          "p95_ms": {
+            "median": 0.14817,
+            "min": 0.13851,
+            "max": 0.22197
+          },
+          "p99_ms": {
+            "median": 0.18129,
+            "min": 0.17278,
+            "max": 0.24339
+          }
+        }
+      }
+    },
+    "wsl-312": {
+      "label": "Ubuntu 22.04 / WSL2 \u00b7 CPython 3.12.6",
+      "metadata": {
+        "operating_system": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "distribution": "Ubuntu 22.04.5 LTS",
+        "architecture": "x86_64",
+        "logical_cpu_count": 12,
+        "python_version": "3.12.6",
+        "python_build": "3.12.6 (main, Sep  9 2024, 22:11:19) [Clang 18.1.8 ]",
+        "free_threaded_build": false,
+        "python_openssl": "OpenSSL 3.0.14 4 Jun 2024",
+        "cryptography_openssl": "OpenSSL 4.1.1 1 Dec 2026",
+        "packages": {
+          "Pygments": "2.21.0",
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "cryptography": "51.0.1",
+          "fastapi": "0.166.0",
+          "h11": "0.16.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.29.0",
+          "idna": "3.21",
+          "iniconfig": "2.3.1",
+          "opentelemetry-api": "1.46.1",
+          "packaging": "26.4",
+          "pluggy": "1.7.0",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic_core": "2.50.5",
+          "pytest": "9.2.0",
+          "starlette": "1.10.0",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0"
+        },
+        "test_exit_code": 0,
+        "test_counts": {
+          "passed": 29,
+          "failure": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "test_cases": [
+          {
+            "name": "tests.test_v2_policy_profile::test_restrictions_narrow_grants_and_keep_the_base_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_principals_disables_a_task",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_runtime_catalog_keeps_zero_tasks",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_runtime_requires_issuer_to_share_the_fingerprinted_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[unlisted-task-restriction0-Unknown task]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction1-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction2-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction3-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction4-valid integer]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction5-Extra inputs]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_duplicate_profile_keys_are_rejected",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_fingerprint_depends_on_effective_rules",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_preview_reports_effective_revision_and_changes",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_api_returns_signed_decisions_without_raw_run_data",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[decision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[order]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[missing_step]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[revision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_verification_requires_the_trusted_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_cli_verifies_exported_json_with_a_public_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_receipts_are_opt_in",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_signing_configuration_returns_no_unsigned_result",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_v1_receipt_still_verifies",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_deployed_profile_changes_behavior_and_signed_revision",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_loaded_profile_stays_stable_until_runtime_is_rebuilt",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_profile_prevents_runtime_initialization",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[True]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[False]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_api_integration::test_v2_endpoint_auth_schema_and_protected_execution",
+            "outcome": "passed"
+          }
+        ],
+        "warnings": [
+          "StarletteDeprecationWarning"
+        ]
+      },
+      "benchmarks": [
+        {
+          "repetition": 1,
+          "measured_at_utc": "2026-12-10T15:18:40.657704+00:00",
+          "python": "3.12.6",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 5.9086,
+              "p95_ms": 8.01497,
+              "p99_ms": 10.03109
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.99372,
+              "p95_ms": 7.87409,
+              "p99_ms": 9.95907
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.12857,
+            "p95_ms": 2.4904,
+            "p99_ms": 3.00844
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.12851,
+            "p95_ms": 0.16517,
+            "p99_ms": 0.18906
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 2,
+          "measured_at_utc": "2026-12-10T15:18:55.665687+00:00",
+          "python": "3.12.6",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 5.45293,
+              "p95_ms": 7.30156,
+              "p99_ms": 8.85954
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.68662,
+              "p95_ms": 7.54992,
+              "p99_ms": 8.90443
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.27927,
+            "p95_ms": 2.12141,
+            "p99_ms": 2.96578
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11794,
+            "p95_ms": 0.15436,
+            "p99_ms": 0.19988
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 3,
+          "measured_at_utc": "2026-12-10T15:19:28.963183+00:00",
+          "python": "3.12.6",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 5.11177,
+              "p95_ms": 6.793,
+              "p99_ms": 7.38649
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.21361,
+              "p95_ms": 6.88546,
+              "p99_ms": 7.70664
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.10496,
+            "p95_ms": 1.99931,
+            "p99_ms": 3.00544
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11802,
+            "p95_ms": 0.14913,
+            "p99_ms": 0.17517
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 4,
+          "measured_at_utc": "2026-12-10T15:19:42.887935+00:00",
+          "python": "3.12.6",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.92598,
+              "p95_ms": 6.0836,
+              "p99_ms": 7.58813
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.24335,
+              "p95_ms": 6.55049,
+              "p99_ms": 7.78525
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.27679,
+            "p95_ms": 1.78648,
+            "p99_ms": 2.36291
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11731,
+            "p95_ms": 0.15188,
+            "p99_ms": 0.18586
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 5,
+          "measured_at_utc": "2026-12-10T15:19:59.930073+00:00",
+          "python": "3.12.6",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 5.20032,
+              "p95_ms": 6.56547,
+              "p99_ms": 7.25451
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.96126,
+              "p95_ms": 7.25416,
+              "p99_ms": 7.52119
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.71801,
+            "p95_ms": 2.37481,
+            "p99_ms": 2.98644
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.12838,
+            "p95_ms": 0.15796,
+            "p99_ms": 0.17325
+          },
+          "receipt_size_bytes": 727
+        }
+      ],
+      "summary_ms": {
+        "unsigned": {
+          "median_ms": {
+            "median": 5.20032,
+            "min": 4.92598,
+            "max": 5.9086
+          },
+          "p95_ms": {
+            "median": 6.793,
+            "min": 6.0836,
+            "max": 8.01497
+          },
+          "p99_ms": {
+            "median": 7.58813,
+            "min": 7.25451,
+            "max": 10.03109
+          }
+        },
+        "signed": {
+          "median_ms": {
+            "median": 5.68662,
+            "min": 5.21361,
+            "max": 5.99372
+          },
+          "p95_ms": {
+            "median": 7.25416,
+            "min": 6.55049,
+            "max": 7.87409
+          },
+          "p99_ms": {
+            "median": 7.78525,
+            "min": 7.52119,
+            "max": 9.95907
+          }
+        },
+        "paired_overhead": {
+          "median_ms": {
+            "median": 0.27679,
+            "min": 0.10496,
+            "max": 0.71801
+          },
+          "p95_ms": {
+            "median": 2.12141,
+            "min": 1.78648,
+            "max": 2.4904
+          },
+          "p99_ms": {
+            "median": 2.98644,
+            "min": 2.36291,
+            "max": 3.00844
+          }
+        },
+        "verification": {
+          "median_ms": {
+            "median": 0.11802,
+            "min": 0.11731,
+            "max": 0.12851
+          },
+          "p95_ms": {
+            "median": 0.15436,
+            "min": 0.14913,
+            "max": 0.16517
+          },
+          "p99_ms": {
+            "median": 0.18586,
+            "min": 0.17325,
+            "max": 0.19988
+          }
+        }
+      }
+    },
+    "wsl-313": {
+      "label": "Ubuntu 22.04 / WSL2 \u00b7 CPython 3.13.7",
+      "metadata": {
+        "operating_system": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "distribution": "Ubuntu 22.04.5 LTS",
+        "architecture": "x86_64",
+        "logical_cpu_count": 12,
+        "python_version": "3.13.7",
+        "python_build": "3.13.7 (main, Sep 18 2025, 19:47:49) [Clang 20.1.4 ]",
+        "free_threaded_build": false,
+        "python_openssl": "OpenSSL 3.5.3 16 Sep 2025",
+        "cryptography_openssl": "OpenSSL 4.1.1 1 Dec 2026",
+        "packages": {
+          "Pygments": "2.21.0",
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "cryptography": "51.0.1",
+          "fastapi": "0.166.0",
+          "h11": "0.16.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.29.0",
+          "idna": "3.21",
+          "iniconfig": "2.3.1",
+          "opentelemetry-api": "1.46.1",
+          "packaging": "26.4",
+          "pluggy": "1.7.0",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic_core": "2.50.5",
+          "pytest": "9.2.0",
+          "starlette": "1.10.0",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0"
+        },
+        "test_exit_code": 0,
+        "test_counts": {
+          "passed": 29,
+          "failure": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "test_cases": [
+          {
+            "name": "tests.test_v2_policy_profile::test_restrictions_narrow_grants_and_keep_the_base_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_principals_disables_a_task",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_empty_runtime_catalog_keeps_zero_tasks",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_runtime_requires_issuer_to_share_the_fingerprinted_catalog",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[unlisted-task-restriction0-Unknown task]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction1-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction2-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction3-expands]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction4-valid integer]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_invalid_policy_is_rejected[delegate_public_plan-restriction5-Extra inputs]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_duplicate_profile_keys_are_rejected",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_fingerprint_depends_on_effective_rules",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_policy_profile::test_policy_preview_reports_effective_revision_and_changes",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_api_returns_signed_decisions_without_raw_run_data",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[decision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[order]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[missing_step]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_changed_receipt_fails_verification[revision]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_verification_requires_the_trusted_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_cli_verifies_exported_json_with_a_public_key",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_receipts_are_opt_in",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_signing_configuration_returns_no_unsigned_result",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_v1_receipt_still_verifies",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_deployed_profile_changes_behavior_and_signed_revision",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_loaded_profile_stays_stable_until_runtime_is_rebuilt",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_invalid_profile_prevents_runtime_initialization",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[True]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_receipts::test_policy_pin_requires_the_reviewed_profile[False]",
+            "outcome": "passed"
+          },
+          {
+            "name": "tests.test_v2_api_integration::test_v2_endpoint_auth_schema_and_protected_execution",
+            "outcome": "passed"
+          }
+        ],
+        "warnings": [
+          "StarletteDeprecationWarning"
+        ]
+      },
+      "benchmarks": [
+        {
+          "repetition": 1,
+          "measured_at_utc": "2026-12-10T15:18:50.211559+00:00",
+          "python": "3.13.7",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 5.09024,
+              "p95_ms": 6.60688,
+              "p99_ms": 7.07981
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.36364,
+              "p95_ms": 6.79916,
+              "p99_ms": 7.18141
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.19699,
+            "p95_ms": 1.83083,
+            "p99_ms": 2.39285
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.12511,
+            "p95_ms": 0.15948,
+            "p99_ms": 0.18863
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 2,
+          "measured_at_utc": "2026-12-10T15:19:04.314228+00:00",
+          "python": "3.13.7",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.41722,
+              "p95_ms": 6.01896,
+              "p99_ms": 8.41714
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.76427,
+              "p95_ms": 6.67355,
+              "p99_ms": 8.90015
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.31274,
+            "p95_ms": 1.61302,
+            "p99_ms": 2.30488
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11555,
+            "p95_ms": 0.14991,
+            "p99_ms": 0.19036
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 3,
+          "measured_at_utc": "2026-12-10T15:19:17.316683+00:00",
+          "python": "3.13.7",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.635,
+              "p95_ms": 5.89381,
+              "p99_ms": 6.34525
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.85431,
+              "p95_ms": 6.01882,
+              "p99_ms": 6.77069
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.27871,
+            "p95_ms": 1.71311,
+            "p99_ms": 2.50039
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.13033,
+            "p95_ms": 0.30491,
+            "p99_ms": 0.39632
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 4,
+          "measured_at_utc": "2026-12-10T15:19:33.756023+00:00",
+          "python": "3.13.7",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.7731,
+              "p95_ms": 6.40597,
+              "p99_ms": 7.27583
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 5.04669,
+              "p95_ms": 6.35717,
+              "p99_ms": 6.76616
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.32452,
+            "p95_ms": 2.08258,
+            "p99_ms": 2.69393
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11594,
+            "p95_ms": 0.14989,
+            "p99_ms": 0.17202
+          },
+          "receipt_size_bytes": 727
+        },
+        {
+          "repetition": 5,
+          "measured_at_utc": "2026-12-10T15:20:08.533283+00:00",
+          "python": "3.13.7",
+          "system": "Linux x86_64",
+          "workload": "One authorized synthetic document read and one permitted simulated message",
+          "transport": "In-process FastAPI TestClient, including request and response JSON",
+          "external_provider_calls": 0,
+          "policy_revision": "sha256:3feec18cbb5168f4984fc4d65c1468484f9431cba4029e8ad8d01adbe5e0dc7c",
+          "warmup_pairs": 40,
+          "measured_requests": 600,
+          "successful_tasks": 600,
+          "api_latency": {
+            "unsigned": {
+              "samples": 300,
+              "median_ms": 4.36208,
+              "p95_ms": 5.96758,
+              "p99_ms": 6.3011
+            },
+            "signed": {
+              "samples": 300,
+              "median_ms": 4.71729,
+              "p95_ms": 5.85544,
+              "p99_ms": 6.24466
+            }
+          },
+          "paired_signed_minus_unsigned": {
+            "samples": 300,
+            "median_ms": 0.29291,
+            "p95_ms": 1.76042,
+            "p99_ms": 2.39813
+          },
+          "offline_json_parse_and_verification": {
+            "samples": 300,
+            "median_ms": 0.11586,
+            "p95_ms": 0.149,
+            "p99_ms": 0.17995
+          },
+          "receipt_size_bytes": 727
+        }
+      ],
+      "summary_ms": {
+        "unsigned": {
+          "median_ms": {
+            "median": 4.635,
+            "min": 4.36208,
+            "max": 5.09024
+          },
+          "p95_ms": {
+            "median": 6.01896,
+            "min": 5.89381,
+            "max": 6.60688
+          },
+          "p99_ms": {
+            "median": 7.07981,
+            "min": 6.3011,
+            "max": 8.41714
+          }
+        },
+        "signed": {
+          "median_ms": {
+            "median": 4.85431,
+            "min": 4.71729,
+            "max": 5.36364
+          },
+          "p95_ms": {
+            "median": 6.35717,
+            "min": 5.85544,
+            "max": 6.79916
+          },
+          "p99_ms": {
+            "median": 6.77069,
+            "min": 6.24466,
+            "max": 8.90015
+          }
+        },
+        "paired_overhead": {
+          "median_ms": {
+            "median": 0.29291,
+            "min": 0.19699,
+            "max": 0.32452
+          },
+          "p95_ms": {
+            "median": 1.76042,
+            "min": 1.61302,
+            "max": 2.08258
+          },
+          "p99_ms": {
+            "median": 2.39813,
+            "min": 2.30488,
+            "max": 2.69393
+          }
+        },
+        "verification": {
+          "median_ms": {
+            "median": 0.11594,
+            "min": 0.11555,
+            "max": 0.13033
+          },
+          "p95_ms": {
+            "median": 0.14991,
+            "min": 0.149,
+            "max": 0.30491
+          },
+          "p99_ms": {
+            "median": 0.18863,
+            "min": 0.17202,
+            "max": 0.39632
+          }
+        }
+      }
+    }
+  }
+}

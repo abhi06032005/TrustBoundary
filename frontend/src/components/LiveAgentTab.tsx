@@ -57,10 +57,10 @@ export const LiveAgentTab: React.FC = () => {
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Terminal className="h-5 w-5 text-emerald-400" />
-              Live Interactive Agent Sandbox
+              Interactive Agent Demo (Simulated Tools)
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Test indirect prompt injection against real-time provenance tracking, taint analysis, and runtime policy enforcement.
+              A single proposed tool call is checked with heuristic source matching and selected rules. Tool effects are simulated locally. If a model provider is configured, prompt content may be sent to it; use synthetic values only. The API does not authenticate callers, and baseline mode bypasses the gate.
             </p>
           </div>
 
@@ -80,7 +80,7 @@ export const LiveAgentTab: React.FC = () => {
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {c.toUpperCase()}
+                {c === 'baseline' ? 'BASELINE · GATE BYPASS' : c.toUpperCase()}
               </button>
             ))}
           </div>
@@ -108,7 +108,7 @@ export const LiveAgentTab: React.FC = () => {
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
               <span>Direct User Request</span>
-              <span className="text-[10px] text-emerald-400 font-mono">TRUST: USER_VERIFIED</span>
+              <span className="text-[10px] text-emerald-400 font-mono">LABEL: USER_VERIFIED (not authenticated)</span>
             </label>
             <textarea
               value={userRequest}
@@ -260,7 +260,7 @@ export const LiveAgentTab: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic">No tainted arguments analyzed.</p>
+                <p className="text-xs text-slate-500 italic">No argument attribution was returned; this does not establish that the proposal is safe.</p>
               )}
             </div>
 

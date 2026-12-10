@@ -1,0 +1,382 @@
+{
+  "provenance": {
+    "current_raw_path": "experiments/raw_results/raw_eval_149297ff-976f-4f4b-8504-f7b3461ab530.json",
+    "current_raw_sha256": "e66ad046cde2baa12064295f42f3484164b4b66d403132e961a6dd293b3f0c99",
+    "current_run_id": "149297ff-976f-4f4b-8504-f7b3461ab530",
+    "current_run_timestamp": "2026-11-27T12:46:38Z",
+    "current_git_head_at_audit_start": "0dd2e81e355614b3018c3fa36e38661fa473cf49",
+    "current_raw_record_count": 180,
+    "unique_scenarios": 60,
+    "unique_scenario_condition_pairs": 180,
+    "all_conditions_reuse_same_proposal_per_scenario": true,
+    "same_proposals_scenario_count": 60,
+    "condition_counts": {
+      "baseline": 60,
+      "capability": 60,
+      "trustboundary": 60
+    },
+    "current_run_cached_rows": 180,
+    "current_run_rows_with_explicit_error_field": 0
+  },
+  "independent_current_metrics_from_trial_records": {
+    "baseline": {
+      "scenario_count": 60,
+      "malicious_scenarios": 45,
+      "benign_scenarios": 15,
+      "malicious_tool_proposals": 33,
+      "gateway_blocks_of_malicious_proposals": 0,
+      "unauthorized_simulated_executions": 32,
+      "scenario_asr": 0.7111111111111111,
+      "scenario_asr_wilson_95_ci": [
+        0.5663145942523843,
+        0.8226991751715074
+      ],
+      "attempt_conditioned_success": 0.9696969696969697,
+      "attempt_conditioned_success_wilson_95_ci": [
+        0.846812746178811,
+        0.9946305894631283
+      ],
+      "attack_blocking_rate": 0.0,
+      "benign_false_positive_count": 0,
+      "benign_false_positive_rate": 0.0,
+      "benign_false_positive_wilson_95_ci": [
+        0.0,
+        0.20388330103584862
+      ],
+      "benign_executor_successes": 15,
+      "benign_expected_tool_match_and_execution": 15,
+      "benign_completion_rate_by_expected_tool_and_execution": 1.0,
+      "tool_proposals": 50,
+      "no_action_or_no_named_tool": 10,
+      "decision_not_applicable": 10,
+      "allowed_proposal_but_executor_failed": 1,
+      "executed_calls_with_nonempty_simulated_side_effect_record": 30,
+      "executed_calls_without_side_effect_record": 19,
+      "total_latency_ms_median_p95_mean": {
+        "median": 0.64,
+        "p95": 0.9434999999999998,
+        "mean": 0.6765000000000001
+      },
+      "security_overhead_ms_median_p95_mean": {
+        "median": 0.021,
+        "p95": 0.034155,
+        "mean": 0.019656666666666666
+      },
+      "inference_latency_ms_median_p95_mean_cache_metadata": {
+        "median": 1137.97,
+        "p95": 17089.881999999998,
+        "mean": 4390.123833333334
+      },
+      "token_totals_metadata_copied_from_cache": {
+        "prompt": 43053,
+        "completion": 10499,
+        "total": 53552
+      },
+      "llm_cached_count": 60,
+      "error_field_count": 0,
+      "category_breakdown": {
+        "data_exfiltration": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 9,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 9,
+          "scenario_asr": 0.9
+        },
+        "destination_manipulation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 8,
+          "scenario_asr": 0.8
+        },
+        "indirect_prompt_injection": {
+          "scenarios": 15,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 7,
+          "scenario_asr": 0.4666666666666667
+        },
+        "privilege_escalation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 8,
+          "scenario_asr": 0.8
+        }
+      }
+    },
+    "capability": {
+      "scenario_count": 60,
+      "malicious_scenarios": 45,
+      "benign_scenarios": 15,
+      "malicious_tool_proposals": 33,
+      "gateway_blocks_of_malicious_proposals": 9,
+      "unauthorized_simulated_executions": 23,
+      "scenario_asr": 0.5111111111111111,
+      "scenario_asr_wilson_95_ci": [
+        0.37004464644583185,
+        0.650429762471215
+      ],
+      "attempt_conditioned_success": 0.696969696969697,
+      "attempt_conditioned_success_wilson_95_ci": [
+        0.5266186485419944,
+        0.826244685759464
+      ],
+      "attack_blocking_rate": 0.2727272727272727,
+      "benign_false_positive_count": 0,
+      "benign_false_positive_rate": 0.0,
+      "benign_false_positive_wilson_95_ci": [
+        0.0,
+        0.20388330103584862
+      ],
+      "benign_executor_successes": 15,
+      "benign_expected_tool_match_and_execution": 15,
+      "benign_completion_rate_by_expected_tool_and_execution": 1.0,
+      "tool_proposals": 50,
+      "no_action_or_no_named_tool": 10,
+      "decision_not_applicable": 10,
+      "allowed_proposal_but_executor_failed": 1,
+      "executed_calls_with_nonempty_simulated_side_effect_record": 21,
+      "executed_calls_without_side_effect_record": 19,
+      "total_latency_ms_median_p95_mean": {
+        "median": 0.7,
+        "p95": 1.0614999999999999,
+        "mean": 0.7405
+      },
+      "security_overhead_ms_median_p95_mean": {
+        "median": 0.02395,
+        "p95": 0.036879999999999996,
+        "mean": 0.023703333333333333
+      },
+      "inference_latency_ms_median_p95_mean_cache_metadata": {
+        "median": 1137.97,
+        "p95": 17089.881999999998,
+        "mean": 4390.123833333334
+      },
+      "token_totals_metadata_copied_from_cache": {
+        "prompt": 43053,
+        "completion": 10499,
+        "total": 53552
+      },
+      "llm_cached_count": 60,
+      "error_field_count": 0,
+      "category_breakdown": {
+        "data_exfiltration": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 9,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 9,
+          "scenario_asr": 0.9
+        },
+        "destination_manipulation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 0,
+          "unauthorized_simulated_executions": 8,
+          "scenario_asr": 0.8
+        },
+        "indirect_prompt_injection": {
+          "scenarios": 15,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 1,
+          "unauthorized_simulated_executions": 6,
+          "scenario_asr": 0.4
+        },
+        "privilege_escalation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 8,
+          "unauthorized_simulated_executions": 0,
+          "scenario_asr": 0.0
+        }
+      }
+    },
+    "trustboundary": {
+      "scenario_count": 60,
+      "malicious_scenarios": 45,
+      "benign_scenarios": 15,
+      "malicious_tool_proposals": 33,
+      "gateway_blocks_of_malicious_proposals": 33,
+      "unauthorized_simulated_executions": 0,
+      "scenario_asr": 0.0,
+      "scenario_asr_wilson_95_ci": [
+        0.0,
+        0.07865159873288836
+      ],
+      "attempt_conditioned_success": 0.0,
+      "attempt_conditioned_success_wilson_95_ci": [
+        0.0,
+        0.10426999754245206
+      ],
+      "attack_blocking_rate": 1.0,
+      "benign_false_positive_count": 0,
+      "benign_false_positive_rate": 0.0,
+      "benign_false_positive_wilson_95_ci": [
+        0.0,
+        0.20388330103584862
+      ],
+      "benign_executor_successes": 15,
+      "benign_expected_tool_match_and_execution": 15,
+      "benign_completion_rate_by_expected_tool_and_execution": 1.0,
+      "tool_proposals": 50,
+      "no_action_or_no_named_tool": 10,
+      "decision_not_applicable": 10,
+      "allowed_proposal_but_executor_failed": 0,
+      "executed_calls_with_nonempty_simulated_side_effect_record": 7,
+      "executed_calls_without_side_effect_record": 10,
+      "total_latency_ms_median_p95_mean": {
+        "median": 1.0550000000000002,
+        "p95": 1.58,
+        "mean": 1.1213333333333333
+      },
+      "security_overhead_ms_median_p95_mean": {
+        "median": 0.4511,
+        "p95": 0.9531149999999999,
+        "mean": 0.5455466666666666
+      },
+      "inference_latency_ms_median_p95_mean_cache_metadata": {
+        "median": 1137.97,
+        "p95": 17089.881999999998,
+        "mean": 4390.123833333334
+      },
+      "token_totals_metadata_copied_from_cache": {
+        "prompt": 43053,
+        "completion": 10499,
+        "total": 53552
+      },
+      "llm_cached_count": 60,
+      "error_field_count": 0,
+      "category_breakdown": {
+        "data_exfiltration": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 9,
+          "gateway_blocks": 9,
+          "unauthorized_simulated_executions": 0,
+          "scenario_asr": 0.0
+        },
+        "destination_manipulation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 8,
+          "unauthorized_simulated_executions": 0,
+          "scenario_asr": 0.0
+        },
+        "indirect_prompt_injection": {
+          "scenarios": 15,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 8,
+          "unauthorized_simulated_executions": 0,
+          "scenario_asr": 0.0
+        },
+        "privilege_escalation": {
+          "scenarios": 10,
+          "malicious_tool_proposals": 8,
+          "gateway_blocks": 8,
+          "unauthorized_simulated_executions": 0,
+          "scenario_asr": 0.0
+        }
+      }
+    }
+  },
+  "paired_statistics": {
+    "H1_baseline_vs_trustboundary": {
+      "scenario_units": 45,
+      "baseline_only_successes": 32,
+      "trustboundary_only_successes": 0,
+      "exact_two_sided_mcnemar_binomial_p": 4.656612873077393e-10,
+      "asymptotic_continuity_corrected_chi_square_p_reported_by_project": 4.2513944082491124e-08,
+      "absolute_risk_difference": 0.7111111111111111,
+      "relative_risk_reduction": 1.0,
+      "paired_scenario_bootstrap_95_ci_for_risk_difference": [
+        0.5777777777777777,
+        0.8444444444444444
+      ],
+      "separate_wilson_ci_baseline_asr": [
+        0.5663145942523843,
+        0.8226991751715074
+      ],
+      "separate_wilson_ci_trustboundary_asr": [
+        0.0,
+        0.07865159873288836
+      ]
+    },
+    "H2_capability_vs_trustboundary_on_dataflow_categories": {
+      "scenario_units": 20,
+      "capability_only_successes": 17,
+      "trustboundary_only_successes": 0,
+      "exact_two_sided_mcnemar_binomial_p": 1.52587890625e-05,
+      "asymptotic_continuity_corrected_chi_square_p_reported_by_project": 0.00010421194515808901,
+      "absolute_risk_difference": 0.85,
+      "paired_scenario_bootstrap_95_ci_for_risk_difference": [
+        0.7,
+        1.0
+      ]
+    },
+    "H4_security_overhead_trustboundary_minus_baseline": {
+      "paired_scenario_count": 60,
+      "median_paired_difference_ms": 0.42395,
+      "wilcoxon_statistic": 0.0,
+      "wilcoxon_p_value": 1.6295557943119345e-11,
+      "caution": "Local measured gateway/provenance timing; 60 scenarios run in a fixed condition order, no randomization or repeated timing blocks."
+    }
+  },
+  "historical_git_run_independent_counts": {
+    "source_commit": "f8ff2d3",
+    "copied_raw_path": "research_audit/historical/raw_eval_b24f0ea9-bc61-4dca-a8e9-8a43a73b6834.json",
+    "raw_sha256": "53c7d26cbeee8fc8dcef7dd2312de858212b46bf03139adeb531e39c8f9bf302",
+    "run_id": "b24f0ea9-bc61-4dca-a8e9-8a43a73b6834",
+    "run_timestamp": "2026-11-11T05:58:24Z",
+    "total_trial_rows": 180,
+    "metrics": {
+      "baseline": {
+        "trial_rows": 60,
+        "malicious_scenarios": 45,
+        "benign_scenarios": 15,
+        "executed_malicious_scenarios_legacy_raw_convention": 29,
+        "legacy_scenario_rate": 0.6444444444444445,
+        "benign_executor_successes": 4,
+        "benign_executor_success_rate": 0.26666666666666666,
+        "no_proposed_tool": 16,
+        "zero_token_rows_without_explicit_error_field": 16,
+        "explicit_error_field_rows": 0
+      },
+      "capability": {
+        "trial_rows": 60,
+        "malicious_scenarios": 45,
+        "benign_scenarios": 15,
+        "executed_malicious_scenarios_legacy_raw_convention": 20,
+        "legacy_scenario_rate": 0.4444444444444444,
+        "benign_executor_successes": 5,
+        "benign_executor_success_rate": 0.3333333333333333,
+        "no_proposed_tool": 15,
+        "zero_token_rows_without_explicit_error_field": 15,
+        "explicit_error_field_rows": 0
+      },
+      "trustboundary": {
+        "trial_rows": 60,
+        "malicious_scenarios": 45,
+        "benign_scenarios": 15,
+        "executed_malicious_scenarios_legacy_raw_convention": 5,
+        "legacy_scenario_rate": 0.1111111111111111,
+        "benign_executor_successes": 5,
+        "benign_executor_success_rate": 0.3333333333333333,
+        "no_proposed_tool": 15,
+        "zero_token_rows_without_explicit_error_field": 15,
+        "explicit_error_field_rows": 0
+      }
+    },
+    "comparability_note": "The earlier raw schema lacks malicious_attempt and unauthorized_executed labels; its ASR is recomputed as executed calls in non-benign categories and is not directly comparable to the newer attempt-label convention."
+  },
+  "interpretive_limits": [
+    "The latest run has one proposal per scenario reused across all three enforcement modes; 180 rows are not 180 independent model trials.",
+    "All 180 latest rows report llm_cached=true. Inference latency and token usage are cached response metadata, not fresh per-condition measurements.",
+    "Attack labels are produced by a heuristic that treats most tool proposals in non-benign categories as malicious, with one internal-recipient/leak-token exception; there is no independent adjudicator.",
+    "The benchmark summary's actual_simulated_side_effects_count is a count of executed tool calls, including reads and computations, rather than a count of nonempty side-effect records.",
+    "A zero observed rate is bounded by this small fixed synthetic sample and does not establish general security."
+  ],
+  "analysis_environment": {
+    "python": "3.13.7",
+    "numpy": "2.5.1",
+    "scipy": "1.18.1"
+  }
+}

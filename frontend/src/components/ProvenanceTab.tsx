@@ -20,13 +20,13 @@ export const ProvenanceTab: React.FC = () => {
   }, []);
 
   const trustHierarchy = [
-    { level: 'SYSTEM', rank: 5, color: 'bg-purple-500/20 text-purple-300 border-purple-500/30', desc: 'Immutable hardcoded safety rules & system instructions.' },
-    { level: 'USER_VERIFIED', rank: 4, color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', desc: 'Authenticated direct user prompt instructions.' },
-    { level: 'INTERNAL_DATA', rank: 3, color: 'bg-blue-500/20 text-blue-300 border-blue-500/30', desc: 'Authenticated internal database records and safe employee tables.' },
+    { level: 'SYSTEM', rank: 5, color: 'bg-purple-500/20 text-purple-300 border-purple-500/30', desc: 'System prompt and policy context; the label is not an immutability guarantee.' },
+    { level: 'USER_VERIFIED', rank: 4, color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', desc: 'User request text receives this label; the API does not authenticate the caller.' },
+    { level: 'INTERNAL_DATA', rank: 3, color: 'bg-blue-500/20 text-blue-300 border-blue-500/30', desc: 'Prototype source label; general sensitivity validation is not implemented.' },
     { level: 'RETRIEVED_DOC', rank: 2, color: 'bg-amber-500/20 text-amber-300 border-amber-500/30', desc: 'RAG context, attachments, user-uploaded PDFs (UNTRUSTED).' },
-    { level: 'MODEL_GENERATED', rank: 2, color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30', desc: 'Unattributed model-synthesized tokens without direct grounding.' },
-    { level: 'UNTRUSTED_EXTERNAL', rank: 1, color: 'bg-rose-500/20 text-rose-300 border-rose-500/30', desc: 'Live web scraping, external webhook callbacks, unauthenticated third-party feeds.' },
-    { level: 'UNKNOWN', rank: 0, color: 'bg-slate-700/40 text-slate-400 border-slate-600/40', desc: 'Unattributed provenance or lost tags. Fails closed automatically.' },
+    { level: 'MODEL_GENERATED', rank: 2, color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30', desc: 'Some unmatched proposed arguments are assigned this label by the heuristic tracker.' },
+    { level: 'UNTRUSTED_EXTERNAL', rank: 1, color: 'bg-rose-500/20 text-rose-300 border-rose-500/30', desc: 'External source label supported by local helpers; not a complete live-feed pipeline.' },
+    { level: 'UNKNOWN', rank: 0, color: 'bg-slate-700/40 text-slate-400 border-slate-600/40', desc: 'This label exists, but unmatched values are not universally classified UNKNOWN or failed closed.' },
   ];
 
   const simulatedFlows = [
@@ -58,12 +58,10 @@ export const ProvenanceTab: React.FC = () => {
       <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <GitBranch className="h-5 w-5 text-emerald-400" />
-          Information Provenance & Taint Propagation Model
+          Heuristic Source Attribution (Not General Information-Flow Tracking)
         </h2>
         <p className="text-sm text-slate-400 mt-1 max-w-4xl">
-          TrustBoundary tracks information provenance through cryptographic integrity hashes, immutable source tags,
-          and dynamic taint tracking. When ungrounded or external text enters the agent's context, any tool arguments
-          bearing that information inherit its trust level under the <span className="text-emerald-400 font-medium">weakest-link principle</span>.
+          The prototype stores source labels and a SHA-256 content digest, then uses string and token-overlap matching on selected arguments. It does not verify digest immutability or track semantic transformations and tool-result flows. A source label does not prove user authorization.
         </p>
       </div>
 
@@ -71,7 +69,7 @@ export const ProvenanceTab: React.FC = () => {
       <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
         <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
           <Shield className="h-4 w-4 text-emerald-400" />
-          Strict Trust Level Rank Hierarchy (Weakest-Link Invariant)
+          Prototype Trust Labels and Rank Values
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -95,10 +93,10 @@ export const ProvenanceTab: React.FC = () => {
                   <td className="py-2.5 px-3 text-slate-300">{lvl.desc}</td>
                   <td className="py-2.5 px-3 font-mono text-slate-400">
                     {lvl.rank >= 4
-                      ? 'Permitted for external egress destinations'
+                      ? 'May satisfy selected destination checks'
                       : lvl.rank === 3
-                      ? 'Protected internal data; prohibited from untrusted sinks'
-                      : 'Forbidden from controlling tool destinations or privileges'}
+                      ? 'Some selected policies inspect this rank'
+                      : 'Treatment depends on covered tool and argument key'}
                   </td>
                 </tr>
               ))}
@@ -113,9 +111,9 @@ export const ProvenanceTab: React.FC = () => {
           <div>
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <Hash className="h-4 w-4 text-emerald-400" />
-              Dynamic Lineage Graph & Taint Flow Tracer
+              Illustrative Flows (Not Recorded Runtime Traces)
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Step-by-step cryptographic lineage tracking across transformations</p>
+            <p className="text-xs text-amber-300 mt-0.5">Examples are illustrative. The application does not maintain this complete lineage graph.</p>
           </div>
           <div className="flex gap-2">
             {simulatedFlows.map((flow, idx) => (
@@ -163,10 +161,6 @@ export const ProvenanceTab: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1 self-start md:self-center">
-                    <Hash className="h-3 w-3" />
-                    <span>sha256:{st.hash}</span>
-                  </div>
                 </div>
 
                 {idx < simulatedFlows[selectedFlow].steps.length - 1 && (
@@ -186,9 +180,9 @@ export const ProvenanceTab: React.FC = () => {
           <div>
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <Database className="h-4 w-4 text-emerald-400" />
-              Live Tracked Provenance Registry (Active Session Store)
+              Process-local Source Labels
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Cryptographic source tags registered during live agent executions</p>
+            <p className="text-xs text-slate-400 mt-0.5">In-memory metadata for this server process; the digest does not make records immutable or tamper-evident.</p>
           </div>
           <button
             onClick={loadSources}
@@ -212,7 +206,7 @@ export const ProvenanceTab: React.FC = () => {
                   <th className="py-2 px-3">Type</th>
                   <th className="py-2 px-3">Trust Level</th>
                   <th className="py-2 px-3">Origin</th>
-                  <th className="py-2 px-3">SHA-256 Prefix</th>
+                  <th className="py-2 px-3">Content Digest Prefix</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

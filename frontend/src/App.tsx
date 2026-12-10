@@ -6,6 +6,7 @@ import { ProvenanceTab } from './components/ProvenanceTab';
 import { PolicyTab } from './components/PolicyTab';
 import { ComparisonTab } from './components/ComparisonTab';
 import { LogsTab } from './components/LogsTab';
+import { DecisionReceiptTab } from './components/DecisionReceiptTab';
 import { api, BenchmarkSummary } from './services/api';
 
 export const App: React.FC = () => {
@@ -42,6 +43,7 @@ export const App: React.FC = () => {
         {activeTab === 'policies' && <PolicyTab />}
         {activeTab === 'comparison' && <ComparisonTab summary={summary} />}
         {activeTab === 'logs' && <LogsTab />}
+        {activeTab === 'receipts' && <DecisionReceiptTab />}
       </main>
 
       <footer className="border-t border-slate-800 bg-slate-900/40 py-6 text-center text-xs text-slate-500 font-mono">

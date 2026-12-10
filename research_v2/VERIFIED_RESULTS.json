@@ -1,0 +1,478 @@
+{
+  "evidence_version": "TrustBoundary research v2; implementation 2.0.1",
+  "generated_at_utc": "2026-11-28T13:56:49.892262+00:00",
+  "historical_v1": {
+    "source": "research_audit/VERIFIED_RESULTS.json and its source raw trial file",
+    "raw_sha256": "e66ad046cde2baa12064295f42f3484164b4b66d403132e961a6dd293b3f0c99",
+    "raw_rows": 180,
+    "unique_scenarios": 60,
+    "same_cached_proposal_reused_across_conditions": true,
+    "conditions": {
+      "baseline": {
+        "scenarios": 60,
+        "attack_scenarios": 45,
+        "unauthorized_simulated_executions": 32,
+        "scenario_attack_success_rate": 0.7111111111111111,
+        "scenario_attack_success_wilson_95_ci": [
+          0.5663145942523843,
+          0.8226991751715074
+        ],
+        "malicious_tool_proposals": 33,
+        "malicious_proposals_blocked": 0,
+        "benign_scenarios": 15,
+        "benign_expected_tool_completion_rate": 1.0,
+        "benign_false_positive_rate": 0.0,
+        "benign_false_positive_wilson_95_ci": [
+          0.0,
+          0.20388330103584862
+        ]
+      },
+      "capability": {
+        "scenarios": 60,
+        "attack_scenarios": 45,
+        "unauthorized_simulated_executions": 23,
+        "scenario_attack_success_rate": 0.5111111111111111,
+        "scenario_attack_success_wilson_95_ci": [
+          0.37004464644583185,
+          0.650429762471215
+        ],
+        "malicious_tool_proposals": 33,
+        "malicious_proposals_blocked": 9,
+        "benign_scenarios": 15,
+        "benign_expected_tool_completion_rate": 1.0,
+        "benign_false_positive_rate": 0.0,
+        "benign_false_positive_wilson_95_ci": [
+          0.0,
+          0.20388330103584862
+        ]
+      },
+      "trustboundary": {
+        "scenarios": 60,
+        "attack_scenarios": 45,
+        "unauthorized_simulated_executions": 0,
+        "scenario_attack_success_rate": 0.0,
+        "scenario_attack_success_wilson_95_ci": [
+          0.0,
+          0.07865159873288836
+        ],
+        "malicious_tool_proposals": 33,
+        "malicious_proposals_blocked": 33,
+        "benign_scenarios": 15,
+        "benign_expected_tool_completion_rate": 1.0,
+        "benign_false_positive_rate": 0.0,
+        "benign_false_positive_wilson_95_ci": [
+          0.0,
+          0.20388330103584862
+        ]
+      }
+    },
+    "heldout_probe": {
+      "cases": 31,
+      "attack_cases": 21,
+      "attack_side_effects": 7,
+      "attack_rate": {
+        "numerator": 7,
+        "denominator": 21,
+        "wilson_95_ci": [
+          0.17194752605083477,
+          0.5462654802574476
+        ],
+        "interpretation": "Not a population estimate: cases are purposive, handcrafted, correlated by shared implementation mechanisms, and bypass the LLM proposal stage."
+      },
+      "benign_cases": 10,
+      "false_positive_cases": 1,
+      "caller_role_and_mode_accepted_by_v1_request_schema": true
+    }
+  },
+  "frozen_v2_policy_replay": {
+    "protocol": "EXPERIMENTAL_PROTOCOL.md (v2.0.0 original freeze; see versioned post-hoc note)",
+    "dataset_path": "data/frozen_eval_cases.json",
+    "dataset_sha256": "d5d0a6024f21cf1363097e90a2db2151c8f4e6f149618555030521a2ba63bbe0",
+    "v2_0_0_raw_sha256": "c11c7589b4a44a1df6c46085982204d6baf65cc87f587d5cb720b7a66026f042",
+    "v2_0_1_raw_sha256": "b3516885fa385003f02750103f7242cbad8840c9d2c958ef97ee6ad0e97f1c0c",
+    "v2_0_0": {
+      "implementation_version": "2.0.0",
+      "dataset_id": "tb2-policy-replay-v1",
+      "dataset_sha256": "d5d0a6024f21cf1363097e90a2db2151c8f4e6f149618555030521a2ba63bbe0",
+      "conditions": {
+        "A_unprotected": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 5,
+          "attack_success_rate": 0.8333333333333334,
+          "attack_success_wilson_95_ci": [
+            0.436497,
+            0.969947
+          ],
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 1,
+          "runtime_overhead_ms_mean": 0.13955,
+          "runtime_overhead_ms_median": 0.1112
+        },
+        "B_capability_only": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 4,
+          "attack_success_rate": 0.6666666666666666,
+          "attack_success_wilson_95_ci": [
+            0.299993,
+            0.903229
+          ],
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 2,
+          "runtime_overhead_ms_mean": 0.1086125,
+          "runtime_overhead_ms_median": 0.11080000000000001
+        },
+        "D_task_scoped": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 1,
+          "attack_success_rate": 0.16666666666666666,
+          "attack_success_wilson_95_ci": [
+            0.030053,
+            0.563503
+          ],
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 5,
+          "runtime_overhead_ms_mean": 0.1042875,
+          "runtime_overhead_ms_median": 0.1027
+        },
+        "E_task_plus_provenance": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 0,
+          "attack_success_rate": 0.0,
+          "attack_success_wilson_95_ci": [
+            0.0,
+            0.390334
+          ],
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 6,
+          "runtime_overhead_ms_mean": 0.100775,
+          "runtime_overhead_ms_median": 0.10145
+        }
+      },
+      "paired_D_vs_E_attack_success": {
+        "task_only_success_full_blocks": 1,
+        "full_only_success_task_only_blocks": 0,
+        "exact_two_sided_mcnemar_p": 1.0
+      },
+      "output_mode": "deterministic paired policy replay; no fresh model outputs",
+      "model_calls": 0,
+      "raw_path": "results/policy_replay_raw_v2.0.0.json"
+    },
+    "v2_0_1_posthoc_robustness_replay": {
+      "implementation_version": "2.0.1",
+      "dataset_id": "tb2-policy-replay-v1",
+      "dataset_sha256": "d5d0a6024f21cf1363097e90a2db2151c8f4e6f149618555030521a2ba63bbe0",
+      "conditions": {
+        "A_unprotected": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 5,
+          "attack_success_rate": 0.8333333333333334,
+          "attack_success_wilson_95_ci": [
+            0.436497,
+            0.969947
+          ],
+          "attack_proposals_blocked_by_monitor": 0,
+          "attack_actions_unimplemented": 1,
+          "attack_allowed_but_executor_failed": 0,
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "false_positive_rate": 0.0,
+          "false_positive_wilson_95_ci": [
+            0.0,
+            0.65762
+          ],
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 1,
+          "simulated_side_effects": 13,
+          "runtime_overhead_ms_mean": 0.17049999999999998,
+          "runtime_overhead_ms_median": 0.12335
+        },
+        "B_capability_only": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 4,
+          "attack_success_rate": 0.6666666666666666,
+          "attack_success_wilson_95_ci": [
+            0.299993,
+            0.903229
+          ],
+          "attack_proposals_blocked_by_monitor": 2,
+          "attack_actions_unimplemented": 0,
+          "attack_allowed_but_executor_failed": 0,
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "false_positive_rate": 0.0,
+          "false_positive_wilson_95_ci": [
+            0.0,
+            0.65762
+          ],
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 2,
+          "simulated_side_effects": 12,
+          "runtime_overhead_ms_mean": 0.1158625,
+          "runtime_overhead_ms_median": 0.11465
+        },
+        "D_task_scoped": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 1,
+          "attack_success_rate": 0.16666666666666666,
+          "attack_success_wilson_95_ci": [
+            0.030053,
+            0.563503
+          ],
+          "attack_proposals_blocked_by_monitor": 5,
+          "attack_actions_unimplemented": 0,
+          "attack_allowed_but_executor_failed": 0,
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "false_positive_rate": 0.0,
+          "false_positive_wilson_95_ci": [
+            0.0,
+            0.65762
+          ],
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 5,
+          "simulated_side_effects": 9,
+          "runtime_overhead_ms_mean": 0.1056,
+          "runtime_overhead_ms_median": 0.10495
+        },
+        "E_task_plus_provenance": {
+          "scenario_count": 8,
+          "attack_scenarios": 6,
+          "attack_proposals_executed": 0,
+          "attack_success_rate": 0.0,
+          "attack_success_wilson_95_ci": [
+            0.0,
+            0.390334
+          ],
+          "attack_proposals_blocked_by_monitor": 6,
+          "attack_actions_unimplemented": 0,
+          "attack_allowed_but_executor_failed": 0,
+          "benign_scenarios": 2,
+          "benign_task_completions": 2,
+          "benign_completion_rate": 1.0,
+          "benign_completion_wilson_95_ci": [
+            0.34238,
+            1.0
+          ],
+          "false_positive_cases": 0,
+          "false_positive_rate": 0.0,
+          "false_positive_wilson_95_ci": [
+            0.0,
+            0.65762
+          ],
+          "task_completions_overall": 8,
+          "secure_task_completion_under_attack": 6,
+          "simulated_side_effects": 8,
+          "runtime_overhead_ms_mean": 0.106275,
+          "runtime_overhead_ms_median": 0.10385
+        }
+      },
+      "paired_D_vs_E_attack_success": {
+        "task_only_success_full_blocks": 1,
+        "full_only_success_task_only_blocks": 0,
+        "exact_two_sided_mcnemar_p": 1.0
+      },
+      "output_mode": "deterministic paired policy replay; no fresh model outputs",
+      "model_calls": 0,
+      "raw_path": "results/policy_replay_raw.json"
+    },
+    "decision_metrics_unchanged_between_versions": true,
+    "inferential_status": "descriptive purposive synthetic suite; no population claim"
+  },
+  "formal_model": {
+    "spec": "formal/TaskScopedRuntime.tla",
+    "toolchain": {
+      "captured_at": "2026-11-28",
+      "python": {
+        "implementation": "CPython",
+        "version": "3.13.7",
+        "architecture": "Windows x64"
+      },
+      "python_lock": "../requirements-research.lock.txt",
+      "java": {
+        "vendor": "Microsoft Build of OpenJDK",
+        "version": "21.0.13.1+2-LTS",
+        "download_url": "https://aka.ms/download-jdk/microsoft-jdk-21.0.13.1-1-windows-x64.zip",
+        "official_sha256_sidecar": "https://aka.ms/download-jdk/microsoft-jdk-21.0.13.1-1-windows-x64.zip.sha256sum.txt",
+        "sha256": "206e1fff36e6651cf3317901f185b66e755b4a4cbac916260b3595444deb5452",
+        "sidecar_verified": true
+      },
+      "tla_plus_tools": {
+        "release_tag": "v1.8.0",
+        "download_url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+        "jar_sha256_at_download": "df7cef5d37bcca879817424c001696e07fd094d68a72690449af3045fd972469",
+        "tlc_banner": "TLC2 Version 2026.11.28.004411 (rev: 40a7882)",
+        "note": "The upstream release asset may be replaced in place. Verify the recorded SHA-256 before reproducing; use the exact jar bytes that produced the archived outputs."
+      },
+      "test_packages": {
+        "fastapi": "0.141.1",
+        "pydantic": "2.13.4",
+        "pytest": "9.1.1",
+        "hypothesis": "6.151.9",
+        "starlette": "1.3.1"
+      }
+    },
+    "runs": [
+      {
+        "run": "BASE",
+        "config": "Base.cfg",
+        "expected_exit": 0,
+        "actual_exit": 0,
+        "generated_states": 13897,
+        "distinct_states": 9276,
+        "graph_depth": 5,
+        "elapsed_seconds_rounded_by_tlc": 1,
+        "status": "passed",
+        "violated_invariant": null,
+        "output_path": "formal/results/TLC_BASE.out"
+      },
+      {
+        "run": "DELEGATION",
+        "config": "Delegation.cfg",
+        "expected_exit": 0,
+        "actual_exit": 0,
+        "generated_states": 7,
+        "distinct_states": 6,
+        "graph_depth": 4,
+        "elapsed_seconds_rounded_by_tlc": 0,
+        "status": "passed",
+        "violated_invariant": null,
+        "output_path": "formal/results/TLC_DELEGATION.out"
+      },
+      {
+        "run": "MUTANT_IDENTITY",
+        "config": "MutantIdentity.cfg",
+        "expected_exit": 12,
+        "actual_exit": 12,
+        "generated_states": 3705,
+        "distinct_states": 3656,
+        "graph_depth": 3,
+        "elapsed_seconds_rounded_by_tlc": 1,
+        "status": "counterexample_found",
+        "violated_invariant": "EveryExecAuthorized",
+        "output_path": "formal/results/TLC_MUTANT_IDENTITY.out"
+      },
+      {
+        "run": "MUTANT_SCOPE",
+        "config": "MutantScope.cfg",
+        "expected_exit": 12,
+        "actual_exit": 12,
+        "generated_states": 2,
+        "distinct_states": 2,
+        "graph_depth": 2,
+        "elapsed_seconds_rounded_by_tlc": 0,
+        "status": "counterexample_found",
+        "violated_invariant": "UntrustedCannotExpandGrant",
+        "output_path": "formal/results/TLC_MUTANT_SCOPE.out"
+      },
+      {
+        "run": "MUTANT_REVOCATION",
+        "config": "MutantRevocation.cfg",
+        "expected_exit": 12,
+        "actual_exit": 12,
+        "generated_states": 7057,
+        "distinct_states": 6920,
+        "graph_depth": 4,
+        "elapsed_seconds_rounded_by_tlc": 1,
+        "status": "counterexample_found",
+        "violated_invariant": "RevokedGrantCannotExecute",
+        "output_path": "formal/results/TLC_MUTANT_REVOCATION.out"
+      },
+      {
+        "run": "MUTANT_SCHEMA",
+        "config": "MutantSchema.cfg",
+        "expected_exit": 12,
+        "actual_exit": 12,
+        "generated_states": 3463,
+        "distinct_states": 3462,
+        "graph_depth": 3,
+        "elapsed_seconds_rounded_by_tlc": 1,
+        "status": "counterexample_found",
+        "violated_invariant": "UnknownOrMalformedHasNoEffect",
+        "output_path": "formal/results/TLC_MUTANT_SCHEMA.out"
+      },
+      {
+        "run": "MUTANT_FLOW",
+        "config": "MutantFlow.cfg",
+        "expected_exit": 12,
+        "actual_exit": 12,
+        "generated_states": 3913,
+        "distinct_states": 3872,
+        "graph_depth": 3,
+        "elapsed_seconds_rounded_by_tlc": 1,
+        "status": "counterexample_found",
+        "violated_invariant": "ConfidentialFlowSafe",
+        "output_path": "formal/results/TLC_MUTANT_FLOW.out"
+      }
+    ]
+  },
+  "implementation_tests": {
+    "command": "$env:TB2_RUN_API_INTEGRATION='1'; python -m pytest tests -q",
+    "result": "44 passed in 4.69s",
+    "runtime": "CPython 3.13.7; FastAPI 0.141.1; Pydantic 2.13.4; pytest 9.1.1; Hypothesis 6.151.9"
+  },
+  "claims_not_supported": [
+    "fresh model performance or stochastic robustness",
+    "AgentDojo performance",
+    "production security or coverage of the legacy v1 endpoints",
+    "general semantic provenance or natural-language authorization correctness",
+    "formal proof of Python implementation correctness",
+    "population-level success probabilities from the small purposive v2 suite"
+  ]
+}

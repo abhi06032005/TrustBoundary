@@ -1,7 +1,7 @@
-"""Provenance Engine for TrustBoundary.
+"""In-memory source-label registry and optional lineage helper.
 
-Tracks source origins, assigns trust classifications, maintains cryptographic integrity,
-and tracks lineage across information lifecycles.
+The SHA-256 field is a content digest; this module does not verify tags for
+immutability or provide end-to-end information-flow tracking.
 """
 
 from typing import Dict, List, Optional, Any
@@ -18,7 +18,7 @@ from app.models.provenance import (
 
 
 class ProvenanceEngine:
-    """Manages the registration, lookup, and lineage graph of information sources."""
+    """Stores source tags and optional parent IDs in process memory."""
 
     def __init__(self):
         self._sources: Dict[str, ProvenanceTag] = {}
@@ -34,7 +34,7 @@ class ProvenanceEngine:
         metadata: Optional[Dict[str, Any]] = None,
         source_id: Optional[str] = None,
     ) -> ProvenanceTag:
-        """Register a new atomic piece of information with immutable provenance."""
+        """Register content metadata and its digest; tags remain mutable in memory."""
         sid = source_id or str(uuid.uuid4())
         content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
 
@@ -69,10 +69,13 @@ class ProvenanceEngine:
         origin: str = "agent_transformation",
         metadata: Optional[Dict[str, Any]] = None,
     ) -> ProvenanceTag:
-        """Derive a new source from one or more parents.
+        """Optionally derive a source tag from explicit parent IDs.
         
         The trust level of the derived content follows the weakest-link principle:
         effective trust = min(parent trust levels).
+
+        This helper is not used to propagate lineage through the current agent
+        request and tool-execution path.
         """
         if not parent_source_ids:
             derived_trust = TrustLevel.UNKNOWN
